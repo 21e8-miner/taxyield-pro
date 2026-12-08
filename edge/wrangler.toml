@@ -1,10 +1,16 @@
 name = "taxyield-pro"
 main = "worker.js"
-compatibility_date = "2025-07-01"
+compatibility_date = "2026-12-08"
 workers_dev = true
 
-# Point assets at repo root so Pages/Worker serve the same board.
+# Point assets at repo root so GitHub Pages and Workers serve the exact same board.
 [assets]
 directory = ".."
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

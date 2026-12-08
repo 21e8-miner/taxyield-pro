@@ -1,8 +1,8 @@
 {
   "name": "taxyield-pro",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "TaxYield Pro — after-tax yield vs duration desk (Bravias Financial)",
+  "description": "TaxYield Pro — unified after-tax fixed-income desk (consolidating taxyield-pro, fixed-income-dashboard, and treasury-short-duration-scraper)",
   "scripts": {
     "dev:edge": "wrangler dev --config edge/wrangler.toml",
     "deploy:edge": "wrangler deploy --config edge/wrangler.toml",

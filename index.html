@@ -1,480 +1,1510 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TaxYield Pro — After-Tax Yield Dashboard</title>
-<meta name="description" content="TaxYield Pro: after-tax yield vs duration for bond and cash ETFs. State tax slider, live marks, scatter · table · duration ladder. Bravias Financial." />
-<meta property="og:title" content="TaxYield Pro" />
-<meta property="og:description" content="After-tax yield vs duration for bond / cash ETFs — stated yield · duration · state tax efficiency." />
+<meta name="color-scheme" content="dark light">
+<title>TaxYield Pro — Unified Fixed Income &amp; After-Tax Yield Desk</title>
+<meta name="description" content="TaxYield Pro: unified after-tax yield, tax-equivalent yield (TEY), duration, expense ratio, AUM, and live Treasury marks across 36 bond &amp; cash ETFs." />
+<meta property="og:title" content="TaxYield Pro — Fixed Income &amp; After-Tax Yield Desk" />
+<meta property="og:description" content="After-tax yield · Tax-equivalent yield (TEY) · Duration ladder · State matrix · Live marks." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f1726%27/%3E%3Cpath d=%27M16 42L28 30L36 37L49 20%27 stroke=%27%232dd4bf%27 stroke-width=%275%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2720%27 r=%274.5%27 fill=%27%2334d399%27/%3E%3C/svg%3E">
 <style>
   :root {
-    --canvas: #0f172a;
-    --surface: #1e293b;
-    --surface-2: #334155;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --green: #4ade80;
-    --orange: #fbbf24;
-    --red: #f87171;
-    --purple: #a78bfa;
-    --border: #475569;
-    --hover: #475569;
+    color-scheme: dark;
+    --bg-dark: #090e1a;
+    --surface-dark: #11192c;
+    --surface2-dark: #1a253d;
+    --surface3-dark: #23314f;
+    --text-dark: #f1f5f9;
+    --muted-dark: #94a3b8;
+    --border-dark: #2a3a57;
+    --accent-dark: #38bdf8;
+    --accent-ink-dark: #06131f;
+    --green-dark: #34d399;
+    --blue-dark: #60a5fa;
+    --purple-dark: #a78bfa;
+    --amber-dark: #fbbf24;
+    --red-dark: #f87171;
+    --pink-dark: #f472b6;
+    --grid-dark: rgba(148, 163, 184, 0.14);
+
+    --bg-light: #f8fafc;
+    --surface-light: #ffffff;
+    --surface2-light: #f1f5f9;
+    --surface3-light: #e2e8f0;
+    --text-light: #0f172a;
+    --muted-light: #475569;
+    --border-light: #cbd5e1;
+    --accent-light: #0284c7;
+    --accent-ink-light: #ffffff;
+    --green-light: #059669;
+    --blue-light: #2563eb;
+    --purple-light: #7c3aed;
+    --amber-light: #d97706;
+    --red-light: #dc2626;
+    --pink-light: #db2777;
+    --grid-light: rgba(15, 23, 42, 0.1);
+
+    /* Fallback tokens (dark default) */
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-2: var(--surface2-dark);
+    --surface-3: var(--surface3-dark);
+    --text: var(--text-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --green: var(--green-dark);
+    --blue: var(--blue-dark);
+    --purple: var(--purple-dark);
+    --amber: var(--amber-dark);
+    --red: var(--red-dark);
+    --pink: var(--pink-dark);
+    --grid-line: var(--grid-dark);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --scrollbar-thumb: #3b4d70;
+    --scrollbar-track: #0d1424;
+
+    accent-color: var(--accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface2-light), var(--surface2-dark));
+      --surface-3: light-dark(var(--surface3-light), var(--surface3-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+      --green: light-dark(var(--green-light), var(--green-dark));
+      --blue: light-dark(var(--blue-light), var(--blue-dark));
+      --purple: light-dark(var(--purple-light), var(--purple-dark));
+      --amber: light-dark(var(--amber-light), var(--amber-dark));
+      --red: light-dark(var(--red-light), var(--red-dark));
+      --pink: light-dark(var(--pink-light), var(--pink-dark));
+      --grid-line: light-dark(var(--grid-light), var(--grid-dark));
+      --scrollbar-thumb: light-dark(#94a3b8, #3b4d70);
+      --scrollbar-track: light-dark(#f1f5f9, #0d1424);
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-2: var(--surface2-light);
+    --surface-3: var(--surface3-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --border: var(--border-light);
+    --accent: var(--accent-light);
+    --accent-ink: var(--accent-ink-light);
+    --green: var(--green-light);
+    --blue: var(--blue-light);
+    --purple: var(--purple-light);
+    --amber: var(--amber-light);
+    --red: var(--red-light);
+    --pink: var(--pink-light);
+    --grid-line: var(--grid-light);
+    --scrollbar-thumb: #94a3b8;
+    --scrollbar-track: #f1f5f9;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 5px; }
+    *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--canvas);
+    font-family: var(--font-sans);
+    background: var(--bg);
     color: var(--text);
-    line-height: 1.6;
-    padding: 2rem;
+    line-height: 1.5;
+    min-height: 100dvh;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 1200px; margin: 0 auto; }
-  header { margin-bottom: 1.5rem; }
-  header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
-  header p { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
-  .controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .control-group { display: flex; align-items: center; gap: 0.5rem; }
-  .control-group label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
-  input[type="range"] { width: 150px; accent-color: var(--accent); }
-  .state-value { font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.85rem; font-weight: 600; color: var(--accent); min-width: 40px; }
-  .mode-toggle, .filter-toggle { display: flex; background: var(--surface-2); border-radius: 6px; padding: 2px; flex-wrap: wrap; }
-  .mode-toggle button, .filter-toggle button { background: none; border: none; padding: 0.4rem 0.75rem; border-radius: 4px; font-size: 0.78rem; cursor: pointer; color: var(--muted); transition: all 0.15s; }
-  .mode-toggle button.active, .filter-toggle button.active { background: var(--accent); color: var(--canvas); font-weight: 600; }
-  .export-btn { background: var(--accent); color: var(--canvas); border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-  .export-btn:hover { opacity: 0.85; }
-  .refresh-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
-  .refresh-btn:hover { opacity: 0.85; }
-  .refresh-btn.loading { opacity: 0.5; }
-  .status-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--muted); }
-  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
-  .status-dot.stale { background: var(--orange); }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .container { max-inline-size: 1380px; margin-inline: auto; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-block-end: 1rem;
+  }
+  .brand h1 {
+    font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .brand-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .brand p {
+    color: var(--muted);
+    font-size: 0.84rem;
+    margin-block-start: 0.25rem;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.46rem 0.82rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    transition: background-color 0.14s, border-color 0.14s, opacity 0.14s;
+    min-block-size: 34px;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); color: var(--accent-ink); }
+  .btn.loading { opacity: 0.55; pointer-events: none; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.38rem 0.72rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex: none;
+  }
+  .status-dot.stale { background: var(--amber); }
   .status-dot.error { background: var(--red); }
-  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
-  .chart-card h3 { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
-  .scatter-container { position: relative; width: 100%; height: 340px; margin: 0.5rem 0 1.5rem 2rem; }
-  .grid-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); opacity: 0.55; }
-  .y-axis-line { position: absolute; top: 0; bottom: 0; left: 0; border-left: 1px solid var(--border); }
-  .x-axis-line { position: absolute; bottom: 0; left: 0; right: 0; border-bottom: 1px solid var(--border); }
-  .y-axis-label, .x-axis-label { font-size: 0.7rem; color: var(--muted); }
-  .scatter-point { position: absolute; width: 14px; height: 14px; border-radius: 50%; cursor: pointer; transform: translate(-50%, 50%); transition: transform 0.15s, opacity 0.15s; border: 2px solid transparent; z-index: 2; }
-  .scatter-point:hover { transform: translate(-50%, 50%) scale(1.45); border-color: var(--text); z-index: 10; }
-  .scatter-point.exempt { background: var(--green); }
-  .scatter-point.partial { background: var(--orange); }
-  .scatter-point.taxable { background: var(--red); }
-  .scatter-point.mixed { background: var(--purple); }
-  .point-label { position: absolute; font-size: 0.68rem; font-family: "SFMono-Regular", Consolas, monospace; color: var(--muted); white-space: nowrap; pointer-events: none; transform: translateY(50%); z-index: 1; }
-  .tooltip { position: absolute; left: 18px; bottom: 0; padding: 8px 10px; border-radius: 6px; font-size: 0.72rem; font-family: "SFMono-Regular", Consolas, monospace; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 20; }
-  .scatter-point:hover .tooltip { opacity: 1; }
-  .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
-  .insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
-  .insight-card h4 { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; }
-  .insight-card .value { font-size: 1.15rem; font-weight: 700; color: var(--text); font-family: "SFMono-Regular", Consolas, monospace; }
-  .insight-card .detail { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
-  .insight-card .highlight { color: var(--accent); }
-  .table-wrap { background: var(--surface); border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; margin-bottom: 1.5rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  thead th { background: var(--surface-2); border-bottom: 2px solid var(--border); padding: 0.7rem 0.9rem; text-align: left; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
-  thead th:hover { background: var(--hover); }
-  thead th .sort-indicator { margin-left: 0.3rem; font-size: 0.7rem; opacity: 0.4; }
-  thead th.sorted-asc .sort-indicator, thead th.sorted-desc .sort-indicator { opacity: 1; }
-  thead th.sorted-desc .sort-indicator { display: inline-block; transform: rotate(180deg); }
-  tbody td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--border); font-family: "SFMono-Regular", Consolas, monospace; }
-  tbody tr:hover td { background: var(--surface-2); }
-  tbody tr:last-child td { border-bottom: none; }
-  .badge { display: inline-block; padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.7rem; font-weight: 600; }
-  .badge-exempt { background: rgba(74,222,128,0.15); color: var(--green); }
-  .badge-partial { background: rgba(251,191,36,0.15); color: var(--orange); }
-  .badge-taxable { background: rgba(248,113,113,0.15); color: var(--red); }
-  .badge-mixed { background: rgba(167,139,250,0.15); color: var(--purple); }
-  .ladder-bucket { background: var(--surface-2); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; }
-  .ladder-bucket h4 { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .ladder-bucket .bucket-meta { display: flex; gap: 1.25rem; font-size: 0.8rem; flex-wrap: wrap; }
-  .ladder-bucket .meta-item .label { color: var(--muted); font-size: 0.7rem; }
-  .ladder-bucket .meta-item .val { font-family: "SFMono-Regular", Consolas, monospace; font-weight: 600; }
-  .footer { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.1rem; margin-top: 0.5rem; }
-  .footer p { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.3rem; }
-  .footer .disclaimer { font-weight: 600; color: var(--text); }
-  .tape { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:0.5rem; margin-bottom:1.1rem; }
-  .tape-tile { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.7rem 0.85rem; }
-  .tape-lab { font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
-  .tape-val { font-family:"SFMono-Regular",Consolas,monospace; font-size:1.1rem; font-weight:600; margin-top:0.12rem; }
-  .tape-val.blank { color:var(--border); }
-  .up { color:var(--green); } .dn { color:var(--red); }
-  .px-cell { font-family:"SFMono-Regular",Consolas,monospace; font-size:0.8rem; }
-  .live-note { font-size:0.72rem; color:var(--muted); margin-bottom:0.9rem; line-height:1.45; }
-  .legend { display:flex; gap:1rem; flex-wrap:wrap; font-size:0.72rem; color:var(--muted); margin:0.25rem 0 0.75rem; }
-  .legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:0.35rem; vertical-align:middle; }
-  .legend .l-ex::before { background:var(--green); }
-  .legend .l-tx::before { background:var(--red); }
-  .legend .l-mx::before { background:var(--purple); }
-  .legend .l-pa::before { background:var(--orange); }
-  @media (max-width: 768px) { body { padding: 1rem; } .controls { flex-direction: column; align-items: flex-start; } .scatter-container { margin-left: 1.5rem; } }
+
+  /* Curve & Benchmark Tape */
+  .tape {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 0.5rem;
+    margin-block-end: 0.85rem;
+  }
+  .tape-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.78rem;
+  }
+  .tape-lab {
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .tape-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.04rem;
+    font-weight: 700;
+    margin-block-start: 0.14rem;
+  }
+  .tape-val.blank { color: var(--muted); opacity: 0.5; }
+  .tape-chg {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    margin-block-start: 0.08rem;
+  }
+  .up { color: var(--green); }
+  .dn { color: var(--red); }
+
+  /* Control Deck */
+  .control-deck {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.05rem;
+    margin-block-end: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    flex-wrap: wrap;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .control-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  select.ctrl-select, input.ctrl-input {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    min-block-size: 32px;
+  }
+  select.ctrl-select:focus-visible, input.ctrl-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  input[type="range"].ctrl-range {
+    inline-size: 145px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .mono-pill {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-inline-size: 46px;
+  }
+  .chip-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .chip {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.24rem 0.62rem;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s;
+    min-block-size: 27px;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .chip[aria-pressed="true"], .chip.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.78rem;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-check input { inline-size: 15px; block-size: 15px; cursor: pointer; }
+
+  .feed-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--muted);
+    padding-block-start: 0.55rem;
+    border-block-start: 1px solid var(--border);
+  }
+  .feed-bar code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.08rem 0.32rem;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  /* Insights KPI Grid */
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.75rem;
+    margin-block-end: 1.05rem;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 0.95rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .insight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    block-size: 3px;
+    background: var(--card-accent, var(--accent));
+  }
+  .insight-card h3 {
+    font-size: 0.69rem;
+    font-weight: 650;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    margin-block-end: 0.3rem;
+  }
+  .insight-card .val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.24rem;
+    font-weight: 750;
+    color: var(--text);
+  }
+  .insight-card .sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-block-start: 0.18rem;
+  }
+
+  /* Accessible Tabs (Modern Web Guidance) */
+  .tablist-wrap {
+    border-block-end: 1px solid var(--border);
+    margin-block-end: 1rem;
+  }
+  .tablist {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: none;
+  }
+  .tablist::-webkit-scrollbar { display: none; }
+  [role="tab"] {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 0.65rem 1rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.14s;
+  }
+  [role="tab"]:hover { color: var(--text); }
+  [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+  [role="tab"][aria-selected="true"] { color: var(--accent); }
+  /* Mandatory shape indicator (not color alone) */
+  [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    border-block-end: 3px solid var(--accent);
+  }
+
+  /* Tab Panels: keep styling on inner .panel-body, never on [role="tabpanel"] */
+  .panel-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+    margin-block-end: 1.25rem;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-block-end: 0.9rem;
+  }
+  .panel-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .panel-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-block-start: 0.15rem;
+  }
+
+  /* Canvas Chart Containers */
+  .canvas-stage {
+    position: relative;
+    inline-size: 100%;
+    block-size: 420px;
+  }
+  .canvas-stage.bar-stage {
+    block-size: 480px;
+  }
+  .canvas-stage canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: crosshair;
+  }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+    max-inline-size: 290px;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .tt-head { font-weight: 700; font-size: 0.82rem; margin-block-end: 0.25rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+  .tt-sub { font-size: 0.71rem; color: var(--muted); margin-block-end: 0.35rem; }
+  .tt-grid { display: grid; grid-template-columns: auto auto; gap: 0.15rem 0.9rem; font-family: var(--font-mono); font-size: 0.72rem; }
+  .tt-k { color: var(--muted); font-family: var(--font-sans); }
+  .tt-v { text-align: right; font-weight: 600; }
+  .tt-note { margin-block-start: 0.35rem; padding-block-start: 0.3rem; border-block-start: 1px solid var(--border); font-size: 0.69rem; color: var(--amber); }
+
+  .legend {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-block-start: 0.65rem;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .legend-swatch { inline-size: 10px; block-size: 10px; border-radius: 50%; flex: none; }
+
+  /* Responsive & Sortable Table (Modern Web Guidance) */
+  .table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-block-end: 0.85rem;
+  }
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(640px, 74vh);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    container-type: inline-size;
+  }
+  .table-wrapper:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table.book-table {
+    inline-size: 100%;
+    min-inline-size: 980px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+  }
+  table.book-table caption {
+    text-align: left;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.74rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-block-end: 1px solid var(--border);
+  }
+  table.book-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+  }
+  table.book-table thead th {
+    background: var(--surface-2);
+    color: var(--muted);
+    border-block-end: 2px solid var(--border);
+    font-size: 0.71rem;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: left;
+    padding: 0.62rem 0.72rem;
+  }
+  table.book-table thead th:has(> button) { padding: 0; }
+  table.book-table thead th > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    inline-size: 100%;
+    min-block-size: 36px;
+    padding: 0.62rem 0.72rem;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    text-align: left;
+  }
+  table.book-table thead th > button:hover { background: var(--surface-3); color: var(--text); }
+  table.book-table thead th > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table.book-table thead th.num, table.book-table thead th.num > button { justify-content: flex-end; text-align: right; }
+  table.book-table thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 4;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.2);
+  }
+  .sort-ico { font-size: 0.68rem; opacity: 0.35; transition: transform 0.14s, opacity 0.14s; }
+  th[aria-sort="ascending"] .sort-ico { opacity: 1; color: var(--accent); transform: rotate(180deg); }
+  th[aria-sort="descending"] .sort-ico { opacity: 1; color: var(--accent); }
+
+  table.book-table tbody tr { transition: background-color 0.1s; }
+  table.book-table tbody th, table.book-table tbody td {
+    padding: 0.56rem 0.78rem;
+    border-block-end: 1px solid var(--border);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  table.book-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--surface);
+    text-align: left;
+    font-weight: 600;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18);
+  }
+  table.book-table tbody tr:hover td,
+  table.book-table tbody tr:hover th { background: var(--surface-2); }
+  table.book-table tbody tr:last-child td,
+  table.book-table tbody tr:last-child th { border-block-end: none; }
+  table.book-table tbody td.num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .stale-row { opacity: 0.72; }
+
+  .ticker-cell { display: flex; align-items: center; gap: 0.55rem; }
+  .ticker-badge {
+    inline-size: 40px;
+    block-size: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: #fff;
+    flex: none;
+  }
+  .ticker-link {
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .ticker-link:hover { color: var(--accent); text-decoration: underline; }
+  .fund-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    max-inline-size: 215px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.69rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .cat-treasury { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+  .cat-float { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--blue); }
+  .cat-corporate { background: color-mix(in srgb, var(--purple) 16%, transparent); color: var(--purple); }
+  .cat-clo { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+  .cat-box { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .cat-core { background: color-mix(in srgb, var(--pink) 16%, transparent); color: var(--pink); }
+  .cat-muni { background: color-mix(in srgb, #14b8a6 18%, transparent); color: #2dd4bf; }
+
+  .tax-exempt { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+  .tax-partial { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .tax-mixed { background: color-mix(in srgb, var(--purple) 16%, transparent); color: var(--purple); }
+  .tax-taxable { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+
+  .val-strong { font-weight: 700; color: var(--green); }
+  .val-tey { font-weight: 700; color: var(--accent); }
+  .val-muted { color: var(--muted); }
+
+  /* State TEY Matrix + Head-to-Head Comparator */
+  .compare-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    margin-block-end: 1.2rem;
+  }
+  .compare-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+    margin-block-end: 0.9rem;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+  }
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem;
+  }
+  .compare-card.winner {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 45%, transparent);
+  }
+  .compare-card h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-block-end: 0.45rem;
+  }
+  .compare-kv {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    padding-block: 0.22rem;
+    border-block-end: 1px dashed var(--border);
+  }
+  .compare-kv:last-child { border-block-end: none; }
+  .compare-kv span:last-child { font-family: var(--font-mono); font-weight: 600; }
+
+  .tey-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 0.85rem;
+  }
+  .tey-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+  }
+  .tey-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-block-end: 0.65rem;
+    padding-block-end: 0.45rem;
+    border-block-end: 1px solid var(--border);
+  }
+  .tey-state { font-weight: 700; font-size: 0.88rem; }
+  .tey-rate { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); font-weight: 650; }
+  .tey-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.34rem;
+    font-size: 0.8rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+  .tey-row:last-child { border-block-end: none; }
+  .tey-left { display: flex; align-items: baseline; gap: 0.4rem; }
+  .tey-ticker { font-family: var(--font-mono); font-weight: 700; }
+  .tey-raw { font-family: var(--font-mono); font-size: 0.71rem; color: var(--muted); }
+  .tey-right { font-family: var(--font-mono); font-weight: 700; color: var(--green); }
+
+  /* Duration Ladder + Treasury.gov */
+  .ladder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .ladder-bucket {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1.05rem;
+  }
+  .ladder-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 0.65rem;
+  }
+  .ladder-head h4 { font-size: 0.92rem; font-weight: 700; }
+  .ladder-head span { font-size: 0.78rem; color: var(--muted); }
+  .ladder-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.65rem;
+    margin-block-end: 0.7rem;
+  }
+  .l-metric .l-lab { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .l-metric .l-val { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 700; margin-block-start: 0.1rem; }
+  .ticker-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .ticker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .ticker-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .tgov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.65rem;
+    margin-block-start: 0.75rem;
+  }
+  .tgov-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.85rem;
+  }
+  .tgov-sec { font-size: 0.72rem; color: var(--muted); }
+  .tgov-rate { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 700; color: var(--accent); margin-block-start: 0.18rem; }
+  .tgov-date { font-size: 0.68rem; color: var(--muted); margin-block-start: 0.1rem; }
+
+  /* Footer */
+  .footer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .footer strong { color: var(--text); }
+  .footer a { color: var(--accent); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 720px) {
+    .canvas-stage { block-size: 330px; }
+    .canvas-stage.bar-stage { block-size: 420px; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <header>
-    <h1>TaxYield <span style="color:var(--muted);font-weight:500">Pro</span></h1>
-    <p>After-tax yield · duration · state tax efficiency · live marks · Bravias Financial<br>
-    <span style="font-size:0.75rem">Consolidated desk: TaxYield Pro + Fixed Income Pro · full curve book</span></p>
+  <header class="topbar">
+    <div class="brand">
+      <h1>TaxYield <span style="color:var(--accent)">Pro</span> <span class="brand-tag">Unified Desk v3</span></h1>
+      <p>After-tax yield · Tax-equivalent yield (TEY) · Duration · Expense ratio · AUM · Live Treasury marks</p>
+    </div>
+    <div class="topbar-actions">
+      <a href="cash.html" class="btn" style="text-decoration:none">Cash Management →</a>
+      <span class="status-pill" id="statusBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="lastUpdated">Loading…</span>
+      </span>
+      <button type="button" class="btn" id="themeBtn" aria-label="Toggle light and dark theme">Light mode</button>
+      <button type="button" class="btn" id="refreshBtn">Refresh marks</button>
+      <button type="button" class="btn btn-primary" id="exportBtn">Export CSV</button>
+    </div>
   </header>
 
-  <div class="controls">
-    <div class="control-group">
-      <label for="stateRate">State tax:</label>
-      <input type="range" id="stateRate" min="0" max="13.3" step="0.1" value="5.0">
-      <span class="state-value" id="stateRateValue">5.0%</span>
+  <section class="tape" id="tape" aria-label="Treasury yield curve and benchmark tape"></section>
+
+  <section class="control-deck" aria-label="Tax parameters and filters">
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label" for="fedBracket">Federal:</label>
+        <select id="fedBracket" class="ctrl-select">
+          <option value="22">22%</option>
+          <option value="24">24%</option>
+          <option value="32">32%</option>
+          <option value="35">35%</option>
+          <option value="37" selected>37% (Top)</option>
+        </select>
+        <label class="toggle-check" title="Include 3.8% Net Investment Income Tax on top of federal bracket">
+          <input type="checkbox" id="niitToggle"> +3.8% NIIT
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="stateRate">State tax:</label>
+        <input type="range" id="stateRate" class="ctrl-range" min="0" max="14.8" step="0.1" value="5.0">
+        <span class="mono-pill" id="stateRateValue">5.0%</span>
+        <div class="chip-group" role="group" aria-label="State tax presets">
+          <button type="button" class="chip state-preset" data-rate="0">0% TX/FL</button>
+          <button type="button" class="chip state-preset active" data-rate="5.0">5% IL/MA</button>
+          <button type="button" class="chip state-preset" data-rate="6.85">6.85% NY</button>
+          <button type="button" class="chip state-preset" data-rate="9.3">9.3% CA</button>
+          <button type="button" class="chip state-preset" data-rate="13.3">13.3% CA+</button>
+          <button type="button" class="chip state-preset" data-rate="14.8">14.8% NYC</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label" for="boxxMode">BOXX tax:</label>
+        <select id="boxxMode" class="ctrl-select" title="How to model BOXX capital-gain realization (SPX box-spread ETF)">
+          <option value="stcg" selected>STCG (≤1y · Ord + State)</option>
+          <option value="ltcg">LTCG (&gt;1y · 15/20% + State)</option>
+          <option value="s1256">60/40 (§1256 · Stress)</option>
+          <option value="offset">Cap-Loss Offset (0%)</option>
+        </select>
+      </div>
     </div>
-    <div class="mode-toggle" title="View mode">
-      <button class="mode-btn active" data-mode="scatter">Scatter</button>
-      <button class="mode-btn" data-mode="table">Table</button>
-      <button class="mode-btn" data-mode="ladder">Duration ladder</button>
+
+    <div class="control-row">
+      <div class="control-group">
+        <span class="control-label">Duration:</span>
+        <div class="chip-group" role="group" aria-label="Duration filter">
+          <button type="button" class="chip dur-filter active" data-dur="all" aria-pressed="true">All</button>
+          <button type="button" class="chip dur-filter" data-dur="cash" aria-pressed="false">≤1y Cash</button>
+          <button type="button" class="chip dur-filter" data-dur="short" aria-pressed="false">≤5y Short</button>
+          <button type="button" class="chip dur-filter" data-dur="long" aria-pressed="false">&gt;5y Long</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Category:</span>
+        <div class="chip-group" role="group" aria-label="Category filter">
+          <button type="button" class="chip cat-filter active" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="chip cat-filter" data-cat="treasury" aria-pressed="false">Treasury</button>
+          <button type="button" class="chip cat-filter" data-cat="float" aria-pressed="false">Floating</button>
+          <button type="button" class="chip cat-filter" data-cat="corporate" aria-pressed="false">Corporate</button>
+          <button type="button" class="chip cat-filter" data-cat="clo" aria-pressed="false">CLO</button>
+          <button type="button" class="chip cat-filter" data-cat="box" aria-pressed="false">Box</button>
+          <button type="button" class="chip cat-filter" data-cat="muni" aria-pressed="false">Muni</button>
+          <button type="button" class="chip cat-filter" data-cat="core" aria-pressed="false">Core</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="toggle-check">
+          <input type="checkbox" id="exemptOnly"> State-exempt only
+        </label>
+        <input type="search" id="searchInput" class="ctrl-input" placeholder="Filter ticker / issuer…" aria-label="Filter funds by ticker, name, or issuer" style="inline-size:175px">
+      </div>
     </div>
-    <div class="filter-toggle" title="Duration filter">
-      <button class="filter-btn active" data-filter="all">All</button>
-      <button class="filter-btn" data-filter="short">≤5y</button>
-      <button class="filter-btn" data-filter="long">&gt;5y</button>
+
+    <div class="feed-bar">
+      <span id="feedNote">Loading unified fund book (<code>data/funds.json</code>)… Yields are SEC/Yahoo prints (already net of ER), never invented.</span>
+      <span id="taxFormulaNote" style="font-family:var(--font-mono)"></span>
     </div>
-    <button class="refresh-btn" id="refreshBtn">Refresh data</button>
-    <button class="export-btn" id="exportBtn">Export CSV</button>
-    <span class="status-badge" id="statusBadge"><span class="status-dot" id="statusDot"></span> <span id="lastUpdated">Loading…</span></span>
-  </div>
+  </section>
 
-  <div class="live-note" id="feedNote">Stated yields are issuer/Yahoo prints with as-of dates — never invented. Live marks via local <code>python3 server.py</code> (:8775) or optional edge worker.</div>
-  <div class="tape" id="tape"></div>
-  <div class="legend">
-    <span class="l-ex">State-tax exempt</span>
-    <span class="l-tx">Taxable</span>
-    <span class="l-mx">Mixed</span>
-    <span class="l-pa">Partial</span>
-  </div>
+  <section class="insights" id="insights" aria-label="Summary metrics"></section>
 
-  <div class="insights" id="insights"></div>
-
-  <div class="chart-card" id="scatterCard">
-    <h3>Yield vs duration</h3>
-    <div class="scatter-container" id="scatterPlot"></div>
-  </div>
-
-  <div class="table-wrap" id="tableCard" style="display:none;">
-    <table id="yieldTable">
-      <thead>
-        <tr>
-          <th data-key="ticker" data-type="string">Ticker <span class="sort-indicator">▼</span></th>
-          <th data-key="issuer" data-type="string">Issuer <span class="sort-indicator">▼</span></th>
-          <th data-key="price" data-type="number">Price <span class="sort-indicator">▼</span></th>
-          <th data-key="statedYield" data-type="number">Stated yield <span class="sort-indicator">▼</span></th>
-          <th data-key="afterTax" data-type="number">After-tax <span class="sort-indicator">▼</span></th>
-          <th data-key="taxSavings" data-type="number">Tax savings <span class="sort-indicator">▼</span></th>
-          <th data-key="duration" data-type="number">Duration <span class="sort-indicator">▼</span></th>
-          <th data-key="stateTax" data-type="string">State tax <span class="sort-indicator">▼</span></th>
-          <th data-key="asOf" data-type="string">As of <span class="sort-indicator">▼</span></th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
-
-  <div id="ladderCard" style="display:none;">
-    <div class="chart-card">
-      <h3>Duration ladder</h3>
-      <div id="ladderBuckets"></div>
+  <div class="tablist-wrap">
+    <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Dashboard views">
+      <button type="button" role="tab" id="tab-scatter" aria-selected="true" focusgroupstart data-panel="panel-scatter">Scatter (Yield vs Duration)</button>
+      <button type="button" role="tab" id="tab-ranking" aria-selected="false" data-panel="panel-ranking">Yield Ranking</button>
+      <button type="button" role="tab" id="tab-table" aria-selected="false" data-panel="panel-table">Full Book Table</button>
+      <button type="button" role="tab" id="tab-tey" aria-selected="false" data-panel="panel-tey">State TEY &amp; Compare</button>
+      <button type="button" role="tab" id="tab-ladder" aria-selected="false" data-panel="panel-ladder">Duration Ladder &amp; Treasury.gov</button>
     </div>
   </div>
 
-  <div class="footer">
-    <p><strong>Sources.</strong> Fund book <code>data/funds.json</code> — weekday GitHub Action (Yahoo fund yield when available, else last issuer print). Live prices from local quote backend or overnight snapshot. Confirm against issuer pages before trading size.</p>
-    <p class="disclaimer">Not investment advice. Research / desk discussion only. Confirm yields and tax treatment with issuer materials and your tax advisor. Past performance does not guarantee future results.</p>
-    <p style="margin-top:0.25rem;">© 2026 TaxYield Pro · Bravias Financial · <a href="https://github.com/21e8-miner/taxyield-pro" style="color:var(--accent)">github.com/21e8-miner/taxyield-pro</a></p>
+  <!-- Panel 1: Scatter -->
+  <div role="tabpanel" id="panel-scatter" aria-labelledby="tab-scatter">
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Yield vs Effective Duration</div>
+          <div class="panel-sub">Hover any point for full tax breakdown · Click to open issuer disclosure page</div>
+        </div>
+        <div class="control-group">
+          <div class="chip-group" role="group" aria-label="Scatter Y-axis metric">
+            <button type="button" class="chip scatter-y active" data-y="afterTax" aria-pressed="true">After-Tax</button>
+            <button type="button" class="chip scatter-y" data-y="tey" aria-pressed="false">TEY</button>
+            <button type="button" class="chip scatter-y" data-y="statedYield" aria-pressed="false">Stated</button>
+          </div>
+          <div class="chip-group" role="group" aria-label="Scatter X-axis scale">
+            <button type="button" class="chip scatter-scale active" data-scale="sqrt" aria-pressed="true">Spread Short-End (√)</button>
+            <button type="button" class="chip scatter-scale" data-scale="linear" aria-pressed="false">Linear</button>
+          </div>
+          <div class="chip-group" role="group" aria-label="Scatter color mode">
+            <button type="button" class="chip scatter-color active" data-color="category" aria-pressed="true">Color: Category</button>
+            <button type="button" class="chip scatter-color" data-color="tax" aria-pressed="false">Color: State Tax</button>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-stage" id="scatterStage">
+        <canvas id="scatterCanvas" aria-label="Scatter plot of fixed-income fund yields versus duration"></canvas>
+        <div class="chart-tooltip" id="scatterTooltip" role="tooltip"></div>
+      </div>
+      <div class="legend" id="scatterLegend"></div>
+    </div>
   </div>
+
+  <!-- Panel 2: Yield Ranking Bar Chart -->
+  <div role="tabpanel" id="panel-ranking" aria-labelledby="tab-ranking" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Ranked Yield Comparison</div>
+          <div class="panel-sub">Sorted highest to lowest across visible funds · Color-coded by asset class</div>
+        </div>
+        <div class="chip-group" role="group" aria-label="Bar chart metric">
+          <button type="button" class="chip bar-metric active" data-metric="tey" aria-pressed="true">Tax-Equivalent (TEY)</button>
+          <button type="button" class="chip bar-metric" data-metric="afterTax" aria-pressed="false">After-Tax Yield</button>
+          <button type="button" class="chip bar-metric" data-metric="statedYield" aria-pressed="false">Stated Yield</button>
+        </div>
+      </div>
+      <div class="canvas-stage bar-stage" id="barStage">
+        <canvas id="barCanvas" aria-label="Ranked bar chart of fixed-income yields"></canvas>
+        <div class="chart-tooltip" id="barTooltip" role="tooltip"></div>
+      </div>
+      <div class="legend" id="barLegend"></div>
+    </div>
+  </div>
+
+  <!-- Panel 3: Sortable Full Book Table -->
+  <div role="tabpanel" id="panel-table" aria-labelledby="tab-table" hidden>
+    <div class="panel-body">
+      <div class="table-toolbar">
+        <div>
+          <div class="panel-title">Complete Fixed-Income Book</div>
+          <div class="panel-sub">Click any column header to sort · Stated yields are already net of expense ratios</div>
+        </div>
+        <span id="tableCount" style="font-size:0.78rem;color:var(--muted);font-family:var(--font-mono)"></span>
+      </div>
+      <div role="status" class="sr-only" id="sortStatus"></div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="book-table-caption">
+        <table class="book-table" id="yieldTable">
+          <caption id="book-table-caption">Fixed-income funds sorted by selected column</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="ticker" data-type="string"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Fund <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" data-key="category" data-type="string"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Category <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="price" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Price <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="statedYield" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Stated <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="afterTax" data-type="number" aria-sort="descending"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">After-Tax <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="tey" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">TEY <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="statePickupBps" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Tax Edge <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="expenseRatio" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">ER <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="duration" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Dur (y) <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" data-key="taxLabel" data-type="string"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">Tax Profile <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="aumNum" data-type="number"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">AUM <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" data-key="asOf" data-type="string"><button type="button" commandfor="yieldTable" command="--sort" aria-description="Sortable">As Of <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel 4: State TEY Matrix & Head-to-Head Comparator -->
+  <div role="tabpanel" id="panel-tey" aria-labelledby="tab-tey" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Head-to-Head Fund Comparator &amp; Breakeven State Rate</div>
+          <div class="panel-sub">Compare any two funds after federal + state taxes and find the exact state rate where exemption wins</div>
+        </div>
+      </div>
+      <div class="compare-box">
+        <div class="compare-controls">
+          <div class="control-group">
+            <label class="control-label" for="cmpA">Fund A:</label>
+            <select id="cmpA" class="ctrl-select"></select>
+          </div>
+          <span style="color:var(--muted);font-weight:700">vs</span>
+          <div class="control-group">
+            <label class="control-label" for="cmpB">Fund B:</label>
+            <select id="cmpB" class="ctrl-select"></select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="cmpAmount">Allocation ($):</label>
+            <input type="number" id="cmpAmount" class="ctrl-input" value="250000" min="1000" step="10000" style="inline-size:130px;font-family:var(--font-mono)">
+          </div>
+        </div>
+        <div class="compare-grid" id="compareResult"></div>
+      </div>
+
+      <div class="panel-head" style="margin-block-start:1rem">
+        <div>
+          <div class="panel-title">Multi-State Tax-Equivalent Yield (TEY) Matrix</div>
+          <div class="panel-sub" id="teySubtitle">Pre-tax yield a fully taxable fund must earn to match top state-exempt funds (including federal + state SALT-cap math)</div>
+        </div>
+      </div>
+      <div class="tey-grid" id="teyGrid"></div>
+    </div>
+  </div>
+
+  <!-- Panel 5: Duration Ladder & Treasury.gov -->
+  <div role="tabpanel" id="panel-ladder" aria-labelledby="tab-ladder" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Duration Ladder Positioning</div>
+          <div class="panel-sub">Curve bucket averages across visible funds at current tax rates</div>
+        </div>
+      </div>
+      <div class="ladder-list" id="ladderBuckets"></div>
+
+      <div class="panel-head" style="margin-block-start:1.35rem;padding-block-start:1rem;border-block-start:1px solid var(--border)">
+        <div>
+          <div class="panel-title">Official Treasury.gov FiscalData Average Interest Rates</div>
+          <div class="panel-sub" id="tgovMeta">Source: api.fiscaldata.treasury.gov (U.S. Department of the Treasury)</div>
+        </div>
+      </div>
+      <div class="tgov-grid" id="tgovGrid"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Methodology.</strong> Stated yields are SEC / Yahoo fund yields (already net of expense ratio) or latest issuer / NAV-accrual prints — never invented. For ordinary-income bond interest under the SALT cap, After-Tax Yield = <code>Y × (1 − Fed − State × (1 − Exempt%))</code>, Tax-Equivalent Yield = <code>AfterTax / (1 − Fed − State)</code>, and Tax Edge = <code>(TEY − Y) × 100</code> bps. For <strong>BOXX</strong> (box-spread ETF, 0% state-exempt), choose realization regime: <strong>STCG</strong> (held ≤1y: Fed ordinary + NIIT + State), <strong>LTCG</strong> (held &gt;1y: 15%/20% Fed + NIIT + State), <strong>60/40 §1256</strong> (60% LTCG / 40% STCG Fed + NIIT + State), or <strong>Cap-Loss Offset</strong> (0% when offsetting capital-loss carryforwards).</p>
+    <p><strong>Disclaimer.</strong> Not investment or tax advice. For internal research and client discussion only. Confirm yields, expense ratios, state-exempt Treasury percentages, and BOXX tax characterization against official issuer disclosures and your tax advisor. Past performance does not guarantee future results.</p>
+    <p>© 2026 TaxYield Pro · Consolidated desk (<a href="https://github.com/21e8-miner/taxyield-pro" target="_blank" rel="noopener">taxyield-pro</a> + fixed-income-dashboard + treasury-short-duration-scraper)</p>
+  </footer>
 </div>
 
 <script>
-  const FEDERAL_RATE = 0.37;
+(() => {
+  "use strict";
+
   const LOCAL_PORTS = [8775, 8770, 8765];
   let API_BASE = null;
   const PX = {};
-  let durationFilter = "all"; // all | short | long
-  let stateRate = 5.0;
-  let currentMode = "scatter";
-  let sortState = {};
+
+  const CATEGORY_META = {
+    treasury:  { label: "Treasury",   colorDark: "#34d399", colorLight: "#059669", grad: "linear-gradient(135deg,#10b981,#047857)" },
+    float:     { label: "Floating",   colorDark: "#60a5fa", colorLight: "#2563eb", grad: "linear-gradient(135deg,#3b82f6,#1d4ed8)" },
+    corporate: { label: "Corporate",  colorDark: "#a78bfa", colorLight: "#7c3aed", grad: "linear-gradient(135deg,#8b5cf6,#6d28d9)" },
+    clo:       { label: "CLO",        colorDark: "#f87171", colorLight: "#dc2626", grad: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+    box:       { label: "Box Spread", colorDark: "#fbbf24", colorLight: "#d97706", grad: "linear-gradient(135deg,#f59e0b,#b45309)" },
+    muni:      { label: "Muni",       colorDark: "#2dd4bf", colorLight: "#0d9488", grad: "linear-gradient(135deg,#14b8a6,#0f766e)" },
+    core:      { label: "Core/Multi", colorDark: "#f472b6", colorLight: "#db2777", grad: "linear-gradient(135deg,#ec4899,#be185d)" },
+  };
+
+  const TAX_META = {
+    Exempt:  { label: "State-Exempt", colorDark: "#34d399", colorLight: "#059669", cls: "tax-exempt" },
+    Partial: { label: "Partial Exempt", colorDark: "#fbbf24", colorLight: "#d97706", cls: "tax-partial" },
+    Mixed:   { label: "Mixed (50%)", colorDark: "#a78bfa", colorLight: "#7c3aed", cls: "tax-mixed" },
+    Taxable: { label: "State-Taxable", colorDark: "#f87171", colorLight: "#dc2626", cls: "tax-taxable" },
+  };
 
   const TAPE_SYMS = [
-    {id:"^IRX", lab:"13w T-bill"},
-    {id:"^FVX", lab:"5y UST"},
-    {id:"^TNX", lab:"10y UST"},
-    {id:"^TYX", lab:"30y UST"},
-    {id:"SGOV", lab:"SGOV"},
-    {id:"TLT", lab:"TLT"},
+    { id: "^IRX", lab: "13w T-Bill", isYield: true },
+    { id: "^FVX", lab: "5y UST", isYield: true },
+    { id: "^TNX", lab: "10y UST", isYield: true },
+    { id: "^TYX", lab: "30y UST", isYield: true },
+    { id: "SPREAD_3M10Y", lab: "10y–3m Curve", isSpread: true },
+    { id: "SGOV", lab: "SGOV" },
+    { id: "JAAA", lab: "JAAA" },
+    { id: "TLT", lab: "TLT" },
   ];
 
-  const FALLBACK_FUNDS = [
-    { ticker: "BOXX", issuer: "Alpha Architect", statedYield: 4.13, duration: 0.1, stateTax: "Taxable", asOf: "2026-07-16", exemptPct: 0.0, source: "https://funds.alphaarchitect.com/boxetf/" },
-    { ticker: "SGOV", issuer: "iShares", statedYield: 3.85, duration: 0.1, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.ishares.com/us/products/314116" },
-    { ticker: "GBIL", issuer: "Goldman Sachs", statedYield: 3.73, duration: 0.5, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.goldmansachs.com" },
-    { ticker: "USFR", issuer: "WisdomTree", statedYield: 3.84, duration: 0.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.wisdomtree.com" },
-    { ticker: "XONE", issuer: "BondBloxx", statedYield: 4.05, duration: 0.94, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "XTWO", issuer: "BondBloxx", statedYield: 4.04, duration: 2.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "XTRE", issuer: "BondBloxx", statedYield: 4.0, duration: 3.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "FPA", issuer: "FPA", statedYield: 3.4, duration: 4.12, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://fpa.com" },
-    { ticker: "XFIV", issuer: "BondBloxx", statedYield: 3.8, duration: 5.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "XSVN", issuer: "BondBloxx", statedYield: 4.08, duration: 7.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "TYLD", issuer: "Cambria", statedYield: 3.74, duration: 3.0, stateTax: "Taxable", asOf: "2026-08-05", exemptPct: 0.0, source: "https://www.cambriafunds.com" },
-    { ticker: "HIDE", issuer: "Alpha Architect", statedYield: 3.01, duration: 3.0, stateTax: "Mixed", asOf: "2026-08-05", exemptPct: 0.5, source: "https://funds.alphaarchitect.com" },
-    { ticker: "IEI", issuer: "iShares", statedYield: 3.63, duration: 5.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.ishares.com" },
-    { ticker: "AGG", issuer: "iShares", statedYield: 3.97, duration: 5.7, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.ishares.com" },
-    { ticker: "XTEN", issuer: "BondBloxx", statedYield: 4.36, duration: 10.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://bondbloxxetf.com" },
-    { ticker: "IBGB", issuer: "iShares", statedYield: 4.59, duration: 12.3, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.ishares.com" },
-    { ticker: "TLT", issuer: "iShares", statedYield: 4.53, duration: 15.3, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.ishares.com" },
-    { ticker: "ZROZ", issuer: "PIMCO", statedYield: 5.03, duration: 25.0, stateTax: "Exempt", asOf: "2026-08-05", exemptPct: 1.0, source: "https://www.pimco.com" }
+  const STATE_BRACKETS = [
+    { name: "FL / TX / NV", rate: 0.0 },
+    { name: "IL / MA / PA", rate: 5.0 },
+    { name: "New York", rate: 6.85 },
+    { name: "CA Mid", rate: 9.3 },
+    { name: "CA Top", rate: 13.3 },
+    { name: "NYC Top", rate: 14.8 },
   ];
 
-  let allFunds = FALLBACK_FUNDS.map(f => ({ ...f }));
-  let funds = allFunds.slice();
-  let fundsMeta = { source: "embedded-fallback", updatedAt: null };
+  // Embedded fallback snapshot for file:// or offline viewing
+  const FALLBACK_BOOK = {
+    updatedAt: "2026-12-08T05:26:29Z",
+    benchmarks: {
+      "^IRX": { label: "13w T-Bill", last: 4.232, prev: 4.207, chg: 0.025, pct: 0.594 },
+      "^FVX": { label: "5y UST", last: 4.837, prev: 4.887, chg: -0.05, pct: -1.023 },
+      "^TNX": { label: "10y UST", last: 5.004, prev: 5.054, chg: -0.05, pct: -0.989 },
+      "^TYX": { label: "30y UST", last: 5.366, prev: 5.415, chg: -0.049, pct: -0.905 },
+    },
+    treasuryGov: {
+      source: "Treasury.gov FiscalData API",
+      asOf: "2026-11-30",
+      rates: [
+        { security: "Treasury Bills", rate: 4.101, date: "2026-11-30" },
+        { security: "Treasury Floating Rate Notes (FRN)", rate: 4.293, date: "2026-11-30" },
+        { security: "Treasury Notes", rate: 3.451, date: "2026-11-30" },
+        { security: "Treasury Bonds", rate: 3.495, date: "2026-11-30" },
+        { security: "Treasury Inflation-Protected Securities (TIPS)", rate: 1.243, date: "2026-11-30" },
+        { security: "Total Marketable", rate: 3.625, date: "2026-11-30" },
+      ],
+    },
+    funds: [
+      { ticker: "SGOV", name: "iShares 0-3 Month Treasury Bond ETF", issuer: "iShares", category: "treasury", statedYield: 3.62, duration: 0.09, expenseRatio: 0.09, aum: "121.5B", stateTax: "Exempt", exemptPct: 0.96, asOf: "2026-12-08", price: 100.47, source: "https://www.ishares.com/us/products/314116" },
+      { ticker: "BIL", name: "SPDR Bloomberg 1-3 Month T-Bill ETF", issuer: "State Street", category: "treasury", statedYield: 3.66, duration: 0.13, expenseRatio: 0.135, aum: "51.9B", stateTax: "Exempt", exemptPct: 0.97, asOf: "2026-12-08", price: 91.45, source: "https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-1-3-month-t-bill-etf-bil" },
+      { ticker: "SHV", name: "iShares Short Treasury Bond ETF", issuer: "iShares", category: "treasury", statedYield: 3.64, duration: 0.27, expenseRatio: 0.15, aum: "20.9B", stateTax: "Exempt", exemptPct: 0.97, asOf: "2026-12-08", price: 110.08, source: "https://www.ishares.com/us/products/239466" },
+      { ticker: "GBIL", name: "Goldman Sachs Access Treasury 0-1 Year ETF", issuer: "Goldman Sachs", category: "treasury", statedYield: 3.57, duration: 0.30, expenseRatio: 0.12, aum: "7.7B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 99.9, source: "https://am.gs.com/en-us/advisors/funds/detail/PV103737/381430529/goldman-sachs-access-treasury-0-1-year-etf" },
+      { ticker: "USFR", name: "WisdomTree Floating Rate Treasury Fund", issuer: "WisdomTree", category: "float", statedYield: 3.73, duration: 0.02, expenseRatio: 0.15, aum: "22.4B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 50.44, source: "https://www.wisdomtree.com/investments/etfs/fixed-income/usfr" },
+      { ticker: "TFLO", name: "iShares Treasury Floating Rate Bond ETF", issuer: "iShares", category: "float", statedYield: 3.73, duration: 0.01, expenseRatio: 0.15, aum: "7.8B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 50.55, source: "https://www.ishares.com/us/products/260652" },
+      { ticker: "BOXX", name: "Alpha Architect 1-3 Month Box ETF", issuer: "Alpha Architect", category: "box", statedYield: 4.13, duration: 0.17, expenseRatio: 0.19, aum: "14.8B", stateTax: "Taxable", exemptPct: 0.0, asOf: "2026-12-08", yieldSource: "nav-90d-ann", price: 119.33, source: "https://funds.alphaarchitect.com/boxetf/", taxNote: "SPX box-spread ETF (0 dividends; 90d annualized NAV accrual). Taxed on sale as STCG (≤1y), LTCG (>1y), 60/40 (§1256 stress), or 0% against capital-loss carryforwards." },
+      { ticker: "JAAA", name: "Janus Henderson AAA CLO ETF", issuer: "Janus Henderson", category: "clo", statedYield: 5.23, duration: 0.1, expenseRatio: 0.21, aum: "33.1B", stateTax: "Taxable", exemptPct: 0.0, asOf: "2026-12-08", price: 50.53, source: "https://www.janushenderson.com/en-us/advisor/product/jaaa-aaa-clo-etf/" },
+      { ticker: "JBBB", name: "Janus Henderson B-BBB CLO ETF", issuer: "Janus Henderson", category: "clo", statedYield: 6.79, duration: 0.1, expenseRatio: 0.49, aum: "1.4B", stateTax: "Taxable", exemptPct: 0.0, asOf: "2026-12-08", price: 46.68, source: "https://www.janushenderson.com/en-us/advisor/product/jbbb-b-bbb-clo-etf/" },
+      { ticker: "JPST", name: "JPMorgan Ultra-Short Income ETF", issuer: "JPMorgan", category: "corporate", statedYield: 4.13, duration: 0.48, expenseRatio: 0.18, aum: "42.0B", stateTax: "Taxable", exemptPct: 0.0, asOf: "2026-12-08", price: 50.24, source: "https://am.jpmorgan.com/us/en/asset-management/adv/products/jpmorgan-ultra-short-income-etf-etf-shares-46641q837" },
+      { ticker: "XONE", name: "BondBloxx Bloomberg 1-Year Target Duration UST ETF", issuer: "BondBloxx", category: "treasury", statedYield: 3.94, duration: 0.95, expenseRatio: 0.03, aum: "826M", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 49.08, source: "https://bondbloxxetf.com" },
+      { ticker: "XTWO", name: "BondBloxx Bloomberg 2-Year Target Duration UST ETF", issuer: "BondBloxx", category: "treasury", statedYield: 3.93, duration: 2.0, expenseRatio: 0.03, aum: "247M", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 48.36, source: "https://bondbloxxetf.com" },
+      { ticker: "XTRE", name: "BondBloxx Bloomberg 3-Year Target Duration UST ETF", issuer: "BondBloxx", category: "treasury", statedYield: 4.11, duration: 3.0, expenseRatio: 0.03, aum: "161M", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 48.08, source: "https://bondbloxxetf.com" },
+      { ticker: "XFIV", name: "BondBloxx Bloomberg 5-Year Target Duration UST ETF", issuer: "BondBloxx", category: "treasury", statedYield: 4.03, duration: 5.0, expenseRatio: 0.03, aum: "365M", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 47.21, source: "https://bondbloxxetf.com" },
+      { ticker: "AGG", name: "iShares Core U.S. Aggregate Bond ETF", issuer: "iShares", category: "core", statedYield: 4.14, duration: 5.9, expenseRatio: 0.03, aum: "138.9B", stateTax: "Partial", exemptPct: 0.44, asOf: "2026-12-08", price: 95.62, source: "https://www.ishares.com/us/products/239458" },
+      { ticker: "XTEN", name: "BondBloxx Bloomberg 10-Year Target Duration UST ETF", issuer: "BondBloxx", category: "treasury", statedYield: 4.49, duration: 10.0, expenseRatio: 0.05, aum: "1.6B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 43.45, source: "https://bondbloxxetf.com" },
+      { ticker: "TLT", name: "iShares 20+ Year Treasury Bond ETF", issuer: "iShares", category: "treasury", statedYield: 4.8, duration: 15.5, expenseRatio: 0.15, aum: "49.1B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 80.63, source: "https://www.ishares.com/us/products/239454" },
+      { ticker: "ZROZ", name: "PIMCO 25+ Year Zero Coupon U.S. Treasury ETF", issuer: "PIMCO", category: "treasury", statedYield: 5.22, duration: 25.0, expenseRatio: 0.15, aum: "1.9B", stateTax: "Exempt", exemptPct: 1.0, asOf: "2026-12-08", price: 57.93, source: "https://www.pimco.com" },
+    ],
+  };
 
-  function applyDurationFilter() {
-    if (durationFilter === "short") funds = allFunds.filter(f => f.duration <= 5);
-    else if (durationFilter === "long") funds = allFunds.filter(f => f.duration > 5);
-    else funds = allFunds.slice();
+  // App State
+  const state = {
+    fedRate: 37.0,
+    niit: false,
+    stateRate: 5.0,
+    boxxMode: "stcg",       // stcg | ltcg | s1256 | offset
+    durFilter: "all",       // all | cash | short | long
+    catFilter: "all",       // all | treasury | float | corporate | clo | box | core
+    exemptOnly: false,
+    search: "",
+    activeTab: "panel-scatter",
+    scatterY: "afterTax",   // afterTax | tey | statedYield
+    scatterScale: "sqrt",   // sqrt | linear
+    scatterColor: "category", // category | tax
+    barMetric: "tey",       // tey | afterTax | statedYield
+    sortKey: "afterTax",
+    sortType: "number",
+    sortDir: "descending",
+    cmpA: "SGOV",
+    cmpB: "JAAA",
+    cmpAmount: 250000,
+    theme: "dark",
+  };
+
+  let allFunds = [];
+  let visibleFunds = [];
+  let fundsMeta = { source: "fallback", updatedAt: null };
+  let treasuryGovData = FALLBACK_BOOK.treasuryGov;
+  let scatterHitTargets = [];
+  let barHitTargets = [];
+
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function parseAumNumber(str) {
+    if (!str || typeof str !== "string") return 0;
+    const m = str.trim().match(/^([\d.]+)\s*([TMBK]?)$/i);
+    if (!m) return 0;
+    const val = parseFloat(m[1]);
+    const mult = { T: 1e12, B: 1e9, M: 1e6, K: 1e3, "": 1 }[m[2].toUpperCase()] || 1;
+    return val * mult;
+  }
+
+  function effectiveFedDecimal() {
+    return (state.fedRate + (state.niit ? 3.8 : 0)) / 100;
+  }
+
+  function effectiveStateDecimal() {
+    return state.stateRate / 100;
+  }
+
+  function boxxTaxProfile(fedDec, stateDec, mode) {
+    const ltcgBase = state.fedRate >= 35 ? 0.20 : 0.15;
+    const niitDec = state.niit ? 0.038 : 0;
+    const ltcgFed = ltcgBase + niitDec;
+    if (mode === "ltcg") {
+      return {
+        effFed: ltcgFed,
+        effState: stateDec,
+        stateSensitivity: 1,
+        label: `LTCG (${Math.round(ltcgBase * 100)}%+St)`,
+        badgeCls: "tax-partial",
+        detail: `Held >1y: ${(ltcgFed * 100).toFixed(1).replace(/\.0$/, "")}% fed LTCG + ${(stateDec * 100).toFixed(1)}% state`,
+      };
+    }
+    if (mode === "s1256") {
+      const blendFed = 0.6 * ltcgBase + 0.4 * (state.fedRate / 100) + niitDec;
+      return {
+        effFed: blendFed,
+        effState: stateDec,
+        stateSensitivity: 1,
+        label: "60/40 (§1256)",
+        badgeCls: "tax-mixed",
+        detail: `Section 1256 stress: ${(blendFed * 100).toFixed(1)}% blended fed + ${(stateDec * 100).toFixed(1)}% state`,
+      };
+    }
+    if (mode === "offset") {
+      return {
+        effFed: 0,
+        effState: 0,
+        stateSensitivity: 0,
+        label: "Loss Offset 0%",
+        badgeCls: "tax-exempt",
+        detail: "STCG/LTCG offset against existing capital-loss carryforwards (0% fed & state)",
+      };
+    }
+    return {
+      effFed: fedDec,
+      effState: stateDec,
+      stateSensitivity: 1,
+      label: "STCG (Ord+St)",
+      badgeCls: "tax-taxable",
+      detail: `Held ≤1y (STCG): ${(fedDec * 100).toFixed(1).replace(/\.0$/, "")}% fed ord + ${(stateDec * 100).toFixed(1)}% state`,
+    };
+  }
+
+  function computeFundMetrics(f, fedDec, stateDec, boxxMode) {
+    let effFed = fedDec * (1 - (f.fedExemptPct || 0));
+    let effState = stateDec * (1 - f.exemptPct);
+    let taxLabel = f.fedExemptPct >= 0.9
+      ? `Fed-Exempt${f.exemptPct >= 0.9 ? " (Dual)" : ""}`
+      : `${f.stateTax} ${Math.round(f.exemptPct * 100)}%`;
+    let taxBadgeCls = f.fedExemptPct >= 0.9 ? "tax-exempt" : (TAX_META[f.stateTax] || TAX_META.Taxable).cls;
+    let taxDetail = f.fedExemptPct >= 0.9
+      ? `${Math.round(f.fedExemptPct * 100)}% fed-exempt (incl. NIIT), ${Math.round(f.exemptPct * 100)}% state-exempt`
+      : `${f.stateTax} (${Math.round(f.exemptPct * 100)}% state-exempt)`;
+
+    if (f.ticker === "BOXX") {
+      const bp = boxxTaxProfile(fedDec, stateDec, boxxMode);
+      effFed = bp.effFed;
+      effState = bp.effState;
+      taxLabel = bp.label;
+      taxBadgeCls = bp.badgeCls;
+      taxDetail = bp.detail;
+    }
+
+    const totalTaxRate = Math.min(effFed + effState, 0.99);
+    const afterTax = Math.max(f.statedYield * (1 - totalTaxRate), 0);
+
+    // Fully taxable ordinary-income denominator (SALT-cap conservative combined rate)
+    const fullTaxRate = Math.min(fedDec + stateDec, 0.95);
+    const tey = fullTaxRate < 0.99 ? afterTax / (1 - fullTaxRate) : f.statedYield;
+
+    // Pre-tax yield advantage (bps) from tax-efficiency vs fully taxable ordinary interest
+    const statePickupBps = (tey - f.statedYield) * 100;
+    const afterTaxVsTaxable = afterTax - f.statedYield * (1 - fullTaxRate);
+
+    return { afterTax, tey, statePickupBps, afterTaxVsTaxable, totalTaxRate, effFed, effState, taxLabel, taxBadgeCls, taxDetail };
+  }
+
+  function recomputeAll() {
+    const fedDec = effectiveFedDecimal();
+    const stateDec = effectiveStateDecimal();
+    const now = Date.now();
+    const q = state.search.trim().toLowerCase();
+
+    allFunds.forEach(f => {
+      const m = computeFundMetrics(f, fedDec, stateDec, state.boxxMode);
+      f.afterTax = m.afterTax;
+      f.tey = m.tey;
+      f.statePickupBps = m.statePickupBps;
+      f.afterTaxVsTaxable = m.afterTaxVsTaxable;
+      f.totalTaxRate = m.totalTaxRate;
+      f.effFed = m.effFed;
+      f.effState = m.effState;
+      f.taxLabel = m.taxLabel;
+      f.taxBadgeCls = m.taxBadgeCls;
+      f.taxDetail = m.taxDetail;
+      f.aumNum = parseAumNumber(f.aum);
+      f.livePrice = PX[f.ticker]?.last ?? f.price ?? null;
+      const d = new Date(f.asOf).getTime();
+      f.isStale = !Number.isFinite(d) || ((now - d) / 86400000) > 45;
+    });
+
+    visibleFunds = allFunds.filter(f => {
+      if (state.durFilter === "cash" && f.duration > 1.0) return false;
+      if (state.durFilter === "short" && f.duration > 5.0) return false;
+      if (state.durFilter === "long" && f.duration <= 5.0) return false;
+      if (state.catFilter !== "all" && f.category !== state.catFilter) return false;
+      if (state.exemptOnly && f.exemptPct < 0.5) return false;
+      if (q) {
+        const hay = `${f.ticker} ${f.name} ${f.issuer} ${f.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    // Update formula pill
+    const fedPct = (fedDec * 100).toFixed(1).replace(/\.0$/, "");
+    const stPct = state.stateRate.toFixed(1);
+    const combPct = ((fedDec + stateDec) * 100).toFixed(1);
+    document.getElementById("taxFormulaNote").textContent =
+      `Fed ${fedPct}% + State ${stPct}% = ${combPct}% taxable ceiling`;
+  }
+
+  function hydrateBook(j, sourceLabel) {
+    allFunds = (j.funds || []).map(f => ({
+      ticker: String(f.ticker || ""),
+      name: String(f.name || f.ticker || ""),
+      issuer: String(f.issuer || ""),
+      category: String(f.category || "treasury"),
+      statedYield: Number(f.statedYield) || 0,
+      duration: Number(f.duration) || 0,
+      expenseRatio: Number(f.expenseRatio ?? f.expense ?? 0),
+      aum: String(f.aum || "N/A"),
+      stateTax: String(f.stateTax || (f.exemptPct >= 0.9 ? "Exempt" : "Taxable")),
+      exemptPct: Number(f.exemptPct ?? 0),
+      fedExemptPct: Number(f.fedExemptPct ?? 0),
+      asOf: String(f.asOf || ""),
+      yieldSource: f.yieldSource || "issuer",
+      source: f.source || f.url || "#",
+      price: f.price != null ? Number(f.price) : null,
+      priceAsOf: f.priceAsOf || null,
+      manual: Boolean(f.manual),
+      taxNote: f.taxNote || "",
+    }));
+
+    fundsMeta = { source: sourceLabel, updatedAt: j.updatedAt || null };
+
+    if (j.benchmarks) {
+      Object.entries(j.benchmarks).forEach(([sym, b]) => {
+        if (!PX[sym] && b && b.last != null) {
+          PX[sym] = { last: Number(b.last), prev: b.prev, chg: b.chg, pct: b.pct };
+        }
+      });
+    }
+    allFunds.forEach(f => {
+      if (f.price != null && Number.isFinite(f.price) && !PX[f.ticker]) {
+        PX[f.ticker] = { last: f.price, prev: null, chg: null, pct: null };
+      }
+    });
+    if (j.treasuryGov && Array.isArray(j.treasuryGov.rates) && j.treasuryGov.rates.length) {
+      treasuryGovData = j.treasuryGov;
+    }
+    populateCompareSelects();
   }
 
   async function loadFundsJson() {
-    const urls = ["data/funds.json", "./data/funds.json"];
-    for (const u of urls) {
+    for (const u of ["data/funds.json", "./data/funds.json"]) {
       try {
         const r = await fetch(u, { cache: "no-store" });
         if (!r.ok) continue;
         const j = await r.json();
-        if (!j || !Array.isArray(j.funds) || !j.funds.length) continue;
-        allFunds = j.funds.map(f => ({
-          ticker: f.ticker,
-          issuer: f.issuer,
-          statedYield: Number(f.statedYield),
-          duration: Number(f.duration),
-          stateTax: f.stateTax,
-          asOf: f.asOf,
-          exemptPct: Number(f.exemptPct),
-          source: f.source,
-          yieldSource: f.yieldSource || "issuer",
-          price: f.price != null ? Number(f.price) : null,
-          priceAsOf: f.priceAsOf || null,
-        }));
-        fundsMeta = { source: "data/funds.json", updatedAt: j.updatedAt || null };
-        allFunds.forEach(f => {
-          if (f.price != null && isFinite(f.price)) {
-            PX[f.ticker] = PX[f.ticker] || { last: f.price, prev: null, chg: null, pct: null };
-            if (PX[f.ticker].last == null) PX[f.ticker].last = f.price;
-          }
-        });
-        applyDurationFilter();
-        return true;
-      } catch (e) { /* next */ }
+        if (j && Array.isArray(j.funds) && j.funds.length) {
+          hydrateBook(j, "data/funds.json");
+          return true;
+        }
+      } catch { /* next */ }
     }
-    applyDurationFilter();
+    hydrateBook(FALLBACK_BOOK, "embedded-snapshot");
     return false;
-  }
-
-  function checkFreshness(list) {
-    const now = new Date();
-    let allFresh = true;
-    list.forEach(f => {
-      const asOfDate = new Date(f.asOf);
-      const daysDiff = (now - asOfDate) / (1000 * 60 * 60 * 24);
-      f.isStale = !isFinite(daysDiff) || daysDiff > 45;
-      if (f.isStale) allFresh = false;
-    });
-    return allFresh;
-  }
-
-  function updateStatusBadge() {
-    const allFresh = checkFreshness(allFunds);
-    const dot = document.getElementById("statusDot");
-    const lastUpdated = document.getElementById("lastUpdated");
-    if (allFresh) {
-      dot.classList.remove("stale", "error");
-      lastUpdated.textContent = fundsMeta.updatedAt
-        ? ("Book " + fundsMeta.updatedAt.slice(0, 10))
-        : "All current";
-    } else {
-      dot.classList.add("stale");
-      const staleCount = allFunds.filter(f => f.isStale).length;
-      lastUpdated.textContent = staleCount + " stale yields";
-    }
-  }
-
-  function computeAfterTax(f, rate) {
-    const effectiveState = (rate / 100) * (1 - f.exemptPct);
-    return Math.max(f.statedYield * (1 - FEDERAL_RATE - effectiveState), 0);
-  }
-
-  function updateFunds() {
-    // recompute on full book + visible slice
-    allFunds.forEach(f => {
-      f.afterTax = computeAfterTax(f, stateRate);
-      f.taxSavings = f.statedYield - f.afterTax;
-      f.taxDrag = f.statedYield > 0 ? (f.taxSavings / f.statedYield) * 100 : 0;
-    });
-    applyDurationFilter();
-    // preserve sort if any — reapply filter already rebuilt funds; re-sort from sortState if set
-  }
-
-  function renderInsights() {
-    const list = funds;
-    if (!list.length) {
-      document.getElementById("insights").innerHTML = '<div class="insight-card"><h4>No funds</h4><div class="value">—</div><div class="detail">Adjust duration filter</div></div>';
-      return;
-    }
-    const avgY = list.reduce((s, f) => s + f.statedYield, 0) / list.length;
-    const avgA = list.reduce((s, f) => s + f.afterTax, 0) / list.length;
-    const bestAfter = list.reduce((b, f) => f.afterTax > b.afterTax ? f : b);
-    const bestTax = list.reduce((b, f) => f.taxSavings > b.taxSavings ? f : b);
-    const bestEff = list.reduce((b, f) => f.taxDrag < b.taxDrag ? f : b);
-    const shortD = list.reduce((b, f) => f.duration < b.duration ? f : b);
-    const longD = list.reduce((b, f) => f.duration > b.duration ? f : b);
-    document.getElementById("insights").innerHTML = `
-      <div class="insight-card"><h4>Avg stated</h4><div class="value">${avgY.toFixed(2)}%</div><div class="detail">${list.length} funds in view</div></div>
-      <div class="insight-card"><h4>Avg after-tax</h4><div class="value highlight">${avgA.toFixed(2)}%</div><div class="detail">@ ${stateRate}% state · 37% fed</div></div>
-      <div class="insight-card"><h4>Best after-tax</h4><div class="value">${bestAfter.ticker}</div><div class="detail">${bestAfter.afterTax.toFixed(2)}%</div></div>
-      <div class="insight-card"><h4>Highest tax savings</h4><div class="value">${bestTax.ticker}</div><div class="detail">${bestTax.taxSavings.toFixed(2)}pp</div></div>
-      <div class="insight-card"><h4>Most tax-efficient</h4><div class="value">${bestEff.ticker}</div><div class="detail">${bestEff.taxDrag.toFixed(1)}% drag</div></div>
-      <div class="insight-card"><h4>Duration range</h4><div class="value">${shortD.duration.toFixed(1)}–${longD.duration.toFixed(1)}y</div><div class="detail">${shortD.ticker} → ${longD.ticker}</div></div>
-    `;
-  }
-
-  function renderScatter() {
-    const plot = document.getElementById("scatterPlot");
-    plot.innerHTML = "";
-    if (!funds.length) {
-      plot.innerHTML = '<div style="color:var(--muted);padding:2rem">No funds in this duration filter.</div>';
-      return;
-    }
-    const maxDur = Math.max(...funds.map(f => f.duration), 0.1);
-    const maxYield = Math.max(...funds.map(f => f.statedYield), 0.1);
-
-    for (let i = 0; i <= 5; i++) {
-      const gl = document.createElement("div");
-      gl.className = "grid-line";
-      gl.style.bottom = (i * 20) + "%";
-      plot.appendChild(gl);
-    }
-    const yAxis = document.createElement("div"); yAxis.className = "y-axis-line"; plot.appendChild(yAxis);
-    const xAxis = document.createElement("div"); xAxis.className = "x-axis-line"; plot.appendChild(xAxis);
-
-    for (let i = 0; i <= 5; i++) {
-      const label = document.createElement("div");
-      label.className = "y-axis-label";
-      label.style.cssText = `position:absolute;left:-36px;bottom:${i*20}%;transform:translateY(50%)`;
-      label.textContent = ((i / 5) * maxYield).toFixed(1) + "%";
-      plot.appendChild(label);
-    }
-    for (let i = 0; i <= 5; i++) {
-      const label = document.createElement("div");
-      label.className = "x-axis-label";
-      label.style.cssText = `position:absolute;left:${i*20}%;bottom:-22px;transform:translateX(-50%)`;
-      label.textContent = ((i / 5) * maxDur).toFixed(1) + "y";
-      plot.appendChild(label);
-    }
-
-    funds.forEach(f => {
-      const xPct = (f.duration / maxDur) * 100;
-      const yPct = (f.statedYield / maxYield) * 100;
-      const taxKey = String(f.stateTax || "taxable").toLowerCase();
-      const point = document.createElement("div");
-      point.className = "scatter-point " + taxKey;
-      point.style.left = xPct + "%";
-      point.style.bottom = yPct + "%";
-      const tip = document.createElement("div");
-      tip.className = "tooltip";
-      tip.innerHTML = `<div style="font-weight:600;margin-bottom:3px">${f.ticker} · ${f.issuer}</div>
-        <div>Stated ${f.statedYield.toFixed(2)}% · After-tax ${f.afterTax.toFixed(2)}%</div>
-        <div>Dur ${f.duration.toFixed(1)}y · ${f.stateTax} · save ${f.taxSavings.toFixed(2)}pp</div>
-        <div style="margin-top:3px;color:var(--accent)">Open issuer →</div>`;
-      point.appendChild(tip);
-      point.addEventListener("click", () => window.open(f.source, "_blank"));
-      plot.appendChild(point);
-      const lab = document.createElement("div");
-      lab.className = "point-label";
-      lab.style.left = (xPct + 1.2) + "%";
-      lab.style.bottom = yPct + "%";
-      lab.textContent = f.ticker;
-      plot.appendChild(lab);
-    });
-  }
-
-  function priceCell(ticker) {
-    const q = PX[ticker];
-    if (!q || typeof q.last !== "number") return '<span class="px-cell" style="color:var(--border)">—</span>';
-    const cls = (q.chg != null && q.chg < 0) ? "dn" : (q.chg != null ? "up" : "");
-    const chg = (q.pct != null && isFinite(q.pct))
-      ? ` <span class="${cls}">${q.pct >= 0 ? "+" : ""}${q.pct.toFixed(2)}%</span>`
-      : "";
-    return `<span class="px-cell">$${q.last.toFixed(2)}${chg}</span>`;
-  }
-
-  function renderTable() {
-    const tbody = document.getElementById("tableBody");
-    tbody.innerHTML = "";
-    funds.forEach(f => {
-      const tr = document.createElement("tr");
-      const taxClass = f.stateTax === "Exempt" ? "badge-exempt"
-        : f.stateTax === "Partial" ? "badge-partial"
-        : f.stateTax === "Mixed" ? "badge-mixed" : "badge-taxable";
-      f.price = (PX[f.ticker] && PX[f.ticker].last != null) ? PX[f.ticker].last : -1;
-      const stale = f.isStale ? " style='opacity:0.65'" : "";
-      tr.innerHTML = `
-        <td${stale}><a href="${f.source}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--border)">${f.ticker}</a></td>
-        <td${stale} style="color:var(--muted)">${f.issuer}</td>
-        <td${stale}>${priceCell(f.ticker)}</td>
-        <td${stale}>${f.statedYield.toFixed(2)}%</td>
-        <td${stale}>${f.afterTax.toFixed(2)}%</td>
-        <td${stale}>${f.taxSavings.toFixed(2)}%</td>
-        <td${stale}>${f.duration.toFixed(1)}</td>
-        <td${stale}><span class="badge ${taxClass}">${f.stateTax}</span></td>
-        <td${stale}>${f.asOf}</td>`;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function renderTape() {
-    const el = document.getElementById("tape");
-    if (!el) return;
-    el.innerHTML = TAPE_SYMS.map(s => {
-      let q = PX[s.id];
-      let raw = q ? q.last : null;
-      // Yahoo sometimes returns index yields ×10
-      if (raw != null && (s.id === "^TNX" || s.id === "^FVX" || s.id === "^TYX" || s.id === "^IRX") && raw > 25) raw = raw / 10;
-      let val = "—", cls = "blank";
-      if (raw != null && isFinite(raw)) {
-        cls = "";
-        val = s.id.startsWith("^") ? (raw.toFixed(2) + "%") : ("$" + raw.toFixed(2));
-      }
-      let chg = "";
-      if (q && q.pct != null && isFinite(q.pct)) {
-        const c = q.pct >= 0 ? "up" : "dn";
-        chg = `<div class="tape-lab ${c}" style="margin-top:0.15rem;text-transform:none">${q.pct >= 0 ? "+" : ""}${q.pct.toFixed(2)}%</div>`;
-      }
-      return `<div class="tape-tile"><div class="tape-lab">${s.lab}</div><div class="tape-val ${cls}">${val}</div>${chg}</div>`;
-    }).join("");
   }
 
   async function ensureBackend() {
     if (API_BASE) return API_BASE;
+    const host = location.hostname || "";
+    if (host.endsWith(".github.io")) return null;
+    const isLocalHost = host === "127.0.0.1" || host === "localhost" || location.protocol === "file:";
     const candidates = [];
-    if (location.protocol === "http:" || location.protocol === "https:") candidates.push(location.origin);
-    LOCAL_PORTS.forEach(port => candidates.push("http://127.0.0.1:" + port));
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      candidates.push(location.origin);
+    }
+    if (isLocalHost) LOCAL_PORTS.forEach(p => candidates.push(`http://127.0.0.1:${p}`));
     for (const base of candidates) {
       try {
         const ctl = new AbortController();
-        const tmo = setTimeout(() => ctl.abort(), 1500);
-        const r = await fetch(base + "/api/health", { signal: ctl.signal, cache: "no-store" });
-        clearTimeout(tmo);
+        const t = setTimeout(() => ctl.abort(), 1400);
+        const r = await fetch(`${base}/api/health`, { signal: ctl.signal, cache: "no-store" });
+        clearTimeout(t);
         if (!r.ok) continue;
         const j = await r.json();
-        if (j && (j.ok || j.status === "ok")) { API_BASE = base; return base; }
-      } catch (e) {}
+        if (j && (j.ok || j.status === "ok")) {
+          API_BASE = base;
+          return base;
+        }
+      } catch { /* try next */ }
     }
     return null;
   }
@@ -483,161 +1513,1102 @@
     const note = document.getElementById("feedNote");
     const btn = document.getElementById("refreshBtn");
     const base = await ensureBackend();
-    const syms = new Set(TAPE_SYMS.map(s => s.id));
-    allFunds.forEach(f => syms.add(f.ticker));
+    const syms = new Set(TAPE_SYMS.filter(s => !s.isSpread).map(s => s.id));
+    allFunds.forEach(f => { if (!f.manual) syms.add(f.ticker); });
     const list = [...syms];
+
     if (!base) {
-      if (note) {
-        const book = fundsMeta.updatedAt ? ` · fund book ${fundsMeta.updatedAt}` : "";
-        note.innerHTML = `Overnight marks / stated yields only (no live quote API). Run <code>python3 server.py</code> on :8775 for live prices${book}.`;
-      }
-      renderTape();
+      const bookDate = fundsMeta.updatedAt ? ` · Book ${fundsMeta.updatedAt.slice(0, 10)}` : "";
+      note.innerHTML = `Static / overnight snapshot (${allFunds.length} funds${bookDate}). Start <code>python3 server.py</code> (:8775) or Cloudflare Worker for live marks.`;
       return false;
     }
-    if (btn) { btn.classList.add("loading"); btn.textContent = "Refreshing…"; }
+
+    btn.classList.add("loading");
+    btn.textContent = "Refreshing…";
     try {
-      const r = await fetch(base + "/api/quotes?symbols=" + encodeURIComponent(list.join(",")), { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      const quotes = j.quotes || {};
-      Object.keys(quotes).forEach(k => { PX[k] = quotes[k]; });
-      if (note) {
-        note.innerHTML = `Live prices via <code>${base.replace(/^https?:\/\//,"")}</code> · ${j.returned || Object.keys(quotes).length}/${list.length} quotes · yields remain as-of prints · ${new Date().toLocaleTimeString()}`;
+      const [qRes, tRes] = await Promise.allSettled([
+        fetch(`${base}/api/quotes?symbols=${encodeURIComponent(list.join(","))}`, { cache: "no-store" }),
+        fetch(`${base}/api/treasury-rates`, { cache: "no-store" }),
+      ]);
+      if (qRes.status === "fulfilled" && qRes.value.ok) {
+        const j = await qRes.value.json();
+        Object.entries(j.quotes || {}).forEach(([k, v]) => { PX[k] = v; });
+        const host = base.replace(/^https?:\/\//, "");
+        note.innerHTML = `Live marks via <code>${escapeHtml(host)}</code> · ${j.returned || Object.keys(j.quotes || {}).length}/${list.length} quotes · yields remain SEC/issuer as-of prints · ${new Date().toLocaleTimeString()}`;
       }
-      const last = document.getElementById("lastUpdated");
-      if (last) last.textContent = new Date().toLocaleTimeString() + " · live";
-      document.getElementById("statusDot")?.classList.remove("stale", "error");
-      renderTape();
+      if (tRes.status === "fulfilled" && tRes.value.ok) {
+        const tj = await tRes.value.json();
+        if (tj && Array.isArray(tj.rates) && tj.rates.length) {
+          treasuryGovData = tj;
+        }
+      }
       return true;
     } catch (e) {
-      if (note) note.textContent = "Price pull failed — " + e.message;
+      note.textContent = `Live refresh warning: ${e.message} (showing cached marks).`;
       return false;
     } finally {
-      if (btn) { btn.classList.remove("loading"); btn.textContent = "Refresh data"; }
+      btn.classList.remove("loading");
+      btn.textContent = "Refresh marks";
     }
   }
 
-  function renderLadder() {
-    const buckets = [
-      { name: "0–2y", range: "Ultra-short / cash", min: 0, max: 2 },
-      { name: "2–5y", range: "Short intermediate", min: 2, max: 5 },
-      { name: "5–10y", range: "Intermediate", min: 5, max: 10 },
-      { name: "10y+", range: "Long / ultra-long", min: 10, max: 999 },
-    ];
-    let html = "";
-    buckets.forEach(b => {
-      const bucketFunds = funds.filter(f => f.duration >= b.min && f.duration < b.max);
-      if (!bucketFunds.length) return;
-      const avgY = bucketFunds.reduce((s, f) => s + f.statedYield, 0) / bucketFunds.length;
-      const avgA = bucketFunds.reduce((s, f) => s + f.afterTax, 0) / bucketFunds.length;
-      const avgD = bucketFunds.reduce((s, f) => s + f.duration, 0) / bucketFunds.length;
-      const tickers = bucketFunds.map(f => f.ticker).join(", ");
-      html += `<div class="ladder-bucket">
-        <h4>${b.name} <span style="font-weight:400;color:var(--muted)">${b.range}</span></h4>
-        <div class="bucket-meta">
-          <div class="meta-item"><div class="label">Avg yield</div><div class="val">${avgY.toFixed(2)}%</div></div>
-          <div class="meta-item"><div class="label">Avg after-tax</div><div class="val">${avgA.toFixed(2)}%</div></div>
-          <div class="meta-item"><div class="label">Avg duration</div><div class="val">${avgD.toFixed(1)}y</div></div>
-          <div class="meta-item"><div class="label">Funds</div><div class="val">${bucketFunds.length}</div></div>
-          <div class="meta-item"><div class="label">Tickers</div><div class="val">${tickers}</div></div>
-        </div>
-      </div>`;
-    });
-    document.getElementById("ladderBuckets").innerHTML = html || '<p style="color:var(--muted)">No funds in view.</p>';
+  function updateStatusBadge() {
+    const dot = document.getElementById("statusDot");
+    const txt = document.getElementById("lastUpdated");
+    const staleCount = allFunds.filter(f => f.isStale).length;
+    dot.classList.remove("stale", "error");
+    if (staleCount > 0) {
+      dot.classList.add("stale");
+      txt.textContent = `${allFunds.length} funds · ${staleCount} issuer print >45d`;
+    } else if (API_BASE) {
+      txt.textContent = `${allFunds.length} funds · Live ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    } else {
+      const d = fundsMeta.updatedAt ? fundsMeta.updatedAt.slice(0, 10) : "Current";
+      txt.textContent = `${allFunds.length} funds · Book ${d}`;
+    }
   }
 
-  function render() {
-    updateFunds();
-    checkFreshness(allFunds);
+  function getYieldMark(sym) {
+    const q = PX[sym];
+    if (!q || !Number.isFinite(q.last)) return null;
+    return q.last > 25 ? q.last / 10 : q.last;
+  }
+
+  function renderTape() {
+    const el = document.getElementById("tape");
+    el.innerHTML = TAPE_SYMS.map(s => {
+      if (s.isSpread) {
+        const y3m = getYieldMark("^IRX");
+        const y10 = getYieldMark("^TNX");
+        if (y3m != null && y10 != null) {
+          const bps = Math.round((y10 - y3m) * 100);
+          const cls = bps >= 0 ? "up" : "dn";
+          const sign = bps >= 0 ? "+" : "";
+          return `<div class="tape-tile"><div class="tape-lab"><span>${s.lab}</span></div><div class="tape-val ${cls}">${sign}${bps} bps</div><div class="tape-chg" style="color:var(--muted)">${bps >= 0 ? "Normal" : "Inverted"}</div></div>`;
+        }
+        return `<div class="tape-tile"><div class="tape-lab"><span>${s.lab}</span></div><div class="tape-val blank">—</div></div>`;
+      }
+      const q = PX[s.id];
+      let raw = q ? q.last : null;
+      if (raw != null && s.isYield && raw > 25) raw /= 10;
+      const val = (raw != null && Number.isFinite(raw))
+        ? (s.isYield ? `${raw.toFixed(2)}%` : `$${raw.toFixed(2)}`)
+        : "—";
+      const cls = val === "—" ? "blank" : "";
+      let chgHtml = `<div class="tape-chg" style="color:var(--muted)">&nbsp;</div>`;
+      if (q && Number.isFinite(q.pct)) {
+        const c = q.pct >= 0 ? "up" : "dn";
+        chgHtml = `<div class="tape-chg ${c}">${q.pct >= 0 ? "+" : ""}${q.pct.toFixed(2)}%</div>`;
+      }
+      return `<div class="tape-tile"><div class="tape-lab"><span>${s.lab}</span></div><div class="tape-val ${cls}">${val}</div>${chgHtml}</div>`;
+    }).join("");
+  }
+
+  function renderInsights() {
+    const el = document.getElementById("insights");
+    if (!visibleFunds.length) {
+      el.innerHTML = `<div class="insight-card"><h3>No funds match</h3><div class="val">0</div><div class="sub">Adjust category, duration, or search filters</div></div>`;
+      return;
+    }
+    const n = visibleFunds.length;
+    const avgStated = visibleFunds.reduce((s, f) => s + f.statedYield, 0) / n;
+    const avgAT = visibleFunds.reduce((s, f) => s + f.afterTax, 0) / n;
+    const bestAT = visibleFunds.reduce((b, f) => f.afterTax > b.afterTax ? f : b);
+    const bestTEY = visibleFunds.reduce((b, f) => f.tey > b.tey ? f : b);
+    const bestEdge = visibleFunds.reduce((b, f) => f.statePickupBps > b.statePickupBps ? f : b);
+    const bestShort = visibleFunds.filter(f => f.duration <= 1.0).reduce((b, f) => (!b || f.afterTax > b.afterTax) ? f : b, null);
+
+    el.innerHTML = `
+      <div class="insight-card" style="--card-accent:var(--green)">
+        <h3>Top After-Tax Yield</h3>
+        <div class="val">${escapeHtml(bestAT.ticker)} · ${bestAT.afterTax.toFixed(2)}%</div>
+        <div class="sub">TEY ${bestAT.tey.toFixed(2)}% · ${bestAT.duration.toFixed(2)}y dur</div>
+      </div>
+      <div class="insight-card" style="--card-accent:var(--accent)">
+        <h3>Top Tax-Equivalent (TEY)</h3>
+        <div class="val">${escapeHtml(bestTEY.ticker)} · ${bestTEY.tey.toFixed(2)}%</div>
+        <div class="sub">Stated ${bestTEY.statedYield.toFixed(2)}% (${bestTEY.stateTax})</div>
+      </div>
+      <div class="insight-card" style="--card-accent:var(--blue)">
+        <h3>Best Cash / ≤1y After-Tax</h3>
+        <div class="val">${bestShort ? `${escapeHtml(bestShort.ticker)} · ${bestShort.afterTax.toFixed(2)}%` : "—"}</div>
+        <div class="sub">${bestShort ? `TEY ${bestShort.tey.toFixed(2)}% · ER ${bestShort.expenseRatio}%` : "No ≤1y funds in filter"}</div>
+      </div>
+      <div class="insight-card" style="--card-accent:var(--amber)">
+        <h3>Largest Tax Edge</h3>
+        <div class="val">${bestEdge.statePickupBps > 0.5 ? `${escapeHtml(bestEdge.ticker)} · +${Math.round(bestEdge.statePickupBps)} bps` : "0 bps"}</div>
+        <div class="sub">${bestEdge.ticker === "BOXX" ? escapeHtml(bestEdge.taxLabel) : `@ ${state.stateRate.toFixed(1)}% state tax rate`}</div>
+      </div>
+      <div class="insight-card" style="--card-accent:var(--purple)">
+        <h3>Book Averages (${n} funds)</h3>
+        <div class="val">${avgAT.toFixed(2)}% <span style="font-size:0.78rem;color:var(--muted);font-weight:500">AT</span></div>
+        <div class="sub">Avg stated ${avgStated.toFixed(2)}% · ${allFunds.length} total</div>
+      </div>
+    `;
+  }
+
+  function canvasPalette() {
+    if (state.theme === "light") {
+      return {
+        text: "#0f172a",
+        muted: "#475569",
+        grid: "rgba(15, 23, 42, 0.12)",
+        border: "#94a3b8",
+        surface: "#ffffff",
+        accent: "#0284c7",
+      };
+    }
+    return {
+      text: "#e2e8f0",
+      muted: "#94a3b8",
+      grid: "rgba(148, 163, 184, 0.16)",
+      border: "#3b4f73",
+      surface: "#11192c",
+      accent: "#38bdf8",
+    };
+  }
+
+  function fundColor(f, mode) {
+    const isLight = state.theme === "light";
+    if (mode === "tax") {
+      const t = TAX_META[f.stateTax] || TAX_META.Taxable;
+      return isLight ? t.colorLight : t.colorDark;
+    }
+    const c = CATEGORY_META[f.category] || CATEGORY_META.treasury;
+    return isLight ? c.colorLight : c.colorDark;
+  }
+
+  function renderLegend(elId, mode) {
+    const isLight = state.theme === "light";
+    const items = mode === "tax"
+      ? Object.values(TAX_META).map(t => ({ label: t.label, color: isLight ? t.colorLight : t.colorDark }))
+      : Object.values(CATEGORY_META).map(c => ({ label: c.label, color: isLight ? c.colorLight : c.colorDark }));
+    document.getElementById(elId).innerHTML = items
+      .map(i => `<span class="legend-item"><span class="legend-swatch" style="background:${i.color}"></span>${i.label}</span>`)
+      .join("");
+  }
+
+  /* ================= HIGH-DPI CANVAS SCATTER PLOT ================= */
+  function renderScatter() {
+    renderLegend("scatterLegend", state.scatterColor);
+    const stage = document.getElementById("scatterStage");
+    const canvas = document.getElementById("scatterCanvas");
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width, H = rect.height;
+    const pad = { top: 22, right: 34, bottom: 44, left: 56 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const pal = canvasPalette();
+    const textCol = pal.text;
+    const mutedCol = pal.muted;
+    const gridCol = pal.grid;
+    const borderCol = pal.border;
+    const bgCol = pal.surface;
+
+    if (!visibleFunds.length) {
+      ctx.fillStyle = mutedCol;
+      ctx.font = "600 14px var(--font-sans)";
+      ctx.textAlign = "center";
+      ctx.fillText("No funds match current filters.", W / 2, H / 2);
+      scatterHitTargets = [];
+      return;
+    }
+
+    const yKey = state.scatterY;
+    const yVals = visibleFunds.map(f => f[yKey]);
+    const minYRaw = Math.min(...yVals);
+    const maxYRaw = Math.max(...yVals);
+    const yMin = Math.max(0, Math.floor((minYRaw - 0.35) * 2) / 2);
+    const yMax = Math.ceil((maxYRaw + 0.35) * 2) / 2;
+    const maxDur = Math.max(...visibleFunds.map(f => f.duration), 0.5);
+    const xMax = maxDur <= 1 ? Math.ceil(maxDur * 5) / 5 : Math.ceil(maxDur * 1.06);
+
+    const mapX = (dur) => {
+      const clamped = Math.max(0, dur);
+      const frac = state.scatterScale === "sqrt"
+        ? Math.sqrt(clamped) / Math.sqrt(xMax)
+        : clamped / xMax;
+      return pad.left + frac * pw;
+    };
+    const mapY = (val) => pad.top + ph - ((val - yMin) / Math.max(yMax - yMin, 0.1)) * ph;
+
+    // Gridlines Y
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = mutedCol;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const ySteps = 6;
+    for (let i = 0; i <= ySteps; i++) {
+      const v = yMin + (i / ySteps) * (yMax - yMin);
+      const y = mapY(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + pw, y);
+      ctx.stroke();
+      ctx.fillText(`${v.toFixed(1)}%`, pad.left - 8, y);
+    }
+
+    // Gridlines X
+    const xTicks = state.scatterScale === "sqrt"
+      ? [0, 0.1, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 15, 25].filter(t => t <= xMax + 0.01)
+      : Array.from({ length: 6 }, (_, i) => Number(((i / 5) * xMax).toFixed(1)));
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    let lastTickX = -999;
+    xTicks.forEach(t => {
+      const x = mapX(t);
+      if (x - lastTickX < 34) return;
+      lastTickX = x;
+      ctx.strokeStyle = gridCol;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, pad.top + ph);
+      ctx.stroke();
+      ctx.fillStyle = mutedCol;
+      ctx.fillText(t === 0 ? "0y" : (t < 1 ? `${t}y` : `${t}y`), x, pad.top + ph + 8);
+    });
+
+    // Axes
+    ctx.strokeStyle = borderCol;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + ph);
+    ctx.lineTo(pad.left + pw, pad.top + ph);
+    ctx.stroke();
+
+    // Axis captions
+    ctx.fillStyle = mutedCol;
+    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      `Effective Duration (Years) ${state.scatterScale === "sqrt" ? "· √x short-end spread" : "· linear"}`,
+      pad.left + pw / 2,
+      H - 12
+    );
+
+    // Subtle efficient frontier line (upper envelope of sorted duration -> best yield so far)
+    const byDur = [...visibleFunds].sort((a, b) => a.duration - b.duration || b[yKey] - a[yKey]);
+    const frontier = [];
+    let bestSoFar = -Infinity;
+    for (const f of byDur) {
+      if (f[yKey] > bestSoFar + 0.02) {
+        frontier.push(f);
+        bestSoFar = f[yKey];
+      }
+    }
+    if (frontier.length >= 2) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.accent;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      frontier.forEach((f, idx) => {
+        const x = mapX(f.duration), y = mapY(f[yKey]);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Plot dots & compute greedy non-overlapping label boxes
+    const placedBoxes = [];
+    const targets = [];
+
+    // Sort by yield desc so top funds claim clean label positions first
+    const ordered = [...visibleFunds].sort((a, b) => b[yKey] - a[yKey]);
+    ordered.forEach(f => {
+      const x = mapX(f.duration);
+      const y = mapY(f[yKey]);
+      const col = fundColor(f, state.scatterColor);
+      const r = 6.5;
+      targets.push({ f, x, y, r, col });
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = bgCol;
+      ctx.stroke();
+    });
+
+    // Collision-avoidance labels
+    ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    const offsets = [
+      [10, 0, "left"],
+      [-10, 0, "right"],
+      [0, -13, "center"],
+      [0, 14, "center"],
+      [10, -11, "left"],
+      [10, 11, "left"],
+      [-10, -11, "right"],
+      [-10, 11, "right"],
+      [14, -18, "left"],
+      [14, 18, "left"],
+    ];
+
+    targets.forEach(t => {
+      const label = t.f.ticker;
+      const tw = ctx.measureText(label).width;
+      const th = 12;
+      let chosen = null;
+
+      for (const [dx, dy, align] of offsets) {
+        const lx = t.x + dx;
+        const ly = t.y + dy;
+        const x0 = align === "left" ? lx : align === "right" ? lx - tw : lx - tw / 2;
+        const y0 = ly - th / 2;
+        const box = { x0: x0 - 2, y0: y0 - 1, x1: x0 + tw + 2, y1: y0 + th + 1 };
+        if (box.x0 < pad.left || box.x1 > W - 4 || box.y0 < 4 || box.y1 > pad.top + ph) continue;
+
+        const collidesBox = placedBoxes.some(b =>
+          !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1)
+        );
+        const collidesDot = targets.some(o =>
+          o !== t && o.x >= box.x0 - 8 && o.x <= box.x1 + 8 && o.y >= box.y0 - 8 && o.y <= box.y1 + 8
+        );
+        if (!collidesBox && !collidesDot) {
+          chosen = { lx, ly, align, box };
+          break;
+        }
+      }
+
+      if (chosen) {
+        placedBoxes.push(chosen.box);
+        ctx.textAlign = chosen.align;
+        ctx.fillStyle = textCol;
+        ctx.fillText(label, chosen.lx, chosen.ly);
+      }
+    });
+
+    scatterHitTargets = targets;
+  }
+
+  /* ================= HIGH-DPI CANVAS RANKED BAR CHART ================= */
+  function renderBarChart() {
+    renderLegend("barLegend", "category");
+    const stage = document.getElementById("barStage");
+    const canvas = document.getElementById("barCanvas");
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+
+    const sorted = [...visibleFunds].sort((a, b) => b[state.barMetric] - a[state.barMetric]);
+    // Dynamically adjust height so bars stay crisp even with all 36 funds
+    const neededH = Math.max(360, sorted.length * 24 + 54);
+    stage.style.blockSize = `${neededH}px`;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(neededH * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width, H = neededH;
+    const pad = { top: 14, right: 64, bottom: 32, left: 66 };
+    const pw = W - pad.left - pad.right;
+    const ph = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+    const pal = canvasPalette();
+    const textCol = pal.text;
+    const mutedCol = pal.muted;
+    const gridCol = pal.grid;
+
+    if (!sorted.length) {
+      ctx.fillStyle = mutedCol;
+      ctx.font = "600 14px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("No funds match current filters.", W / 2, H / 2);
+      barHitTargets = [];
+      return;
+    }
+
+    const maxVal = Math.max(...sorted.map(f => f[state.barMetric]), 1) * 1.08;
+    const rowH = ph / sorted.length;
+    const barH = Math.max(10, Math.min(16, rowH - 6));
+
+    // Vertical gridlines
+    ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const xSteps = 6;
+    for (let i = 0; i <= xSteps; i++) {
+      const v = (i / xSteps) * maxVal;
+      const x = pad.left + (v / maxVal) * pw;
+      ctx.strokeStyle = gridCol;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, pad.top + ph);
+      ctx.stroke();
+      ctx.fillStyle = mutedCol;
+      ctx.fillText(`${v.toFixed(1)}%`, x, pad.top + ph + 8);
+    }
+
+    const targets = [];
+    sorted.forEach((f, idx) => {
+      const val = f[state.barMetric];
+      const yMid = pad.top + idx * rowH + rowH / 2;
+      const yTop = yMid - barH / 2;
+      const bw = Math.max(2, (val / maxVal) * pw);
+      const col = fundColor(f, "category");
+
+      // Ticker label
+      ctx.fillStyle = textCol;
+      ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(f.ticker, pad.left - 10, yMid);
+
+      // Bar
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(pad.left, yTop, bw, barH, [0, 4, 4, 0]);
+      else ctx.rect(pad.left, yTop, bw, barH);
+      ctx.fill();
+
+      // Value label
+      ctx.fillStyle = textCol;
+      ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`${val.toFixed(2)}%`, pad.left + bw + 7, yMid);
+
+      targets.push({ f, x0: pad.left, y0: yTop - 3, x1: pad.left + pw + 50, y1: yTop + barH + 3, midX: pad.left + bw, midY: yMid });
+    });
+
+    barHitTargets = targets;
+  }
+
+  function formatTooltipHtml(f) {
+    const px = PX[f.ticker]?.last ?? f.price;
+    const cat = CATEGORY_META[f.category]?.label || f.category;
+    const edge = f.statePickupBps > 0.5 ? `+${Math.round(f.statePickupBps)} bps` : "0 bps";
+    return `
+      <div class="tt-head"><span>${escapeHtml(f.ticker)}</span><span style="color:var(--accent)">${escapeHtml(cat)}</span></div>
+      <div class="tt-sub">${escapeHtml(f.name)}</div>
+      <div class="tt-grid">
+        <span class="tt-k">Stated yield</span><span class="tt-v">${f.statedYield.toFixed(2)}%</span>
+        <span class="tt-k">After-tax</span><span class="tt-v" style="color:var(--green)">${f.afterTax.toFixed(2)}%</span>
+        <span class="tt-k">Tax-equiv (TEY)</span><span class="tt-v" style="color:var(--accent)">${f.tey.toFixed(2)}%</span>
+        <span class="tt-k">Tax edge</span><span class="tt-v">${edge}</span>
+        <span class="tt-k">Duration / ER</span><span class="tt-v">${f.duration.toFixed(2)}y · ${f.expenseRatio}%</span>
+        <span class="tt-k">Tax profile</span><span class="tt-v">${escapeHtml(f.taxLabel)}</span>
+        <span class="tt-k">Eff. tax rate</span><span class="tt-v">${(f.totalTaxRate * 100).toFixed(1)}%</span>
+        <span class="tt-k">Price / AUM</span><span class="tt-v">${px != null ? "$" + px.toFixed(2) : "—"} · ${escapeHtml(f.aum)}</span>
+      </div>
+      ${f.taxNote ? `<div class="tt-note">${escapeHtml(f.taxNote)}</div>` : ""}
+    `;
+  }
+
+  function positionTooltip(tip, stageRect, x, y) {
+    tip.classList.add("visible");
+    const tw = tip.offsetWidth || 250;
+    const th = tip.offsetHeight || 160;
+    let left = x + 14;
+    let top = y - th / 2;
+    if (left + tw > stageRect.width - 8) left = Math.max(8, x - tw - 14);
+    if (top < 6) top = 6;
+    if (top + th > stageRect.height - 6) top = Math.max(6, stageRect.height - th - 6);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  /* ================= SORTABLE TABLE (Modern Web Guidance) ================= */
+  function buildTableRows() {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    document.getElementById("tableCount").textContent = `${visibleFunds.length} of ${allFunds.length} funds shown`;
+
+    if (!visibleFunds.length) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--muted)">No funds match your active filters.</td></tr>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    visibleFunds.forEach(f => {
+      const tr = document.createElement("tr");
+      if (f.isStale) tr.className = "stale-row";
+      const cat = CATEGORY_META[f.category] || CATEGORY_META.treasury;
+      const tax = TAX_META[f.stateTax] || TAX_META.Taxable;
+      const q = PX[f.ticker];
+      const pxVal = q?.last ?? f.price;
+      let pxHtml = `<span class="val-muted">—</span>`;
+      if (pxVal != null && Number.isFinite(pxVal)) {
+        const chgStr = (q && Number.isFinite(q.pct))
+          ? ` <span class="${q.pct >= 0 ? "up" : "dn"}" style="font-size:0.71rem">${q.pct >= 0 ? "+" : ""}${q.pct.toFixed(2)}%</span>`
+          : "";
+        pxHtml = `$${pxVal.toFixed(2)}${chgStr}`;
+      }
+      const edgeStr = f.statePickupBps >= 0.5 ? `+${Math.round(f.statePickupBps)} bps` : "0 bps";
+
+      tr.innerHTML = `
+        <th scope="row" data-value="${escapeHtml(f.ticker)}">
+          <div class="ticker-cell">
+            <span class="ticker-badge" style="background:${cat.grad}" aria-hidden="true">${escapeHtml(f.ticker.length <= 4 ? f.ticker : f.ticker.slice(0, 4))}</span>
+            <div>
+              <a class="ticker-link" href="${escapeHtml(f.source)}" target="_blank" rel="noopener">${escapeHtml(f.ticker)}</a>
+              <div class="fund-sub" title="${escapeHtml(f.name)} · ${escapeHtml(f.issuer)}">${escapeHtml(f.name)}</div>
+            </div>
+          </div>
+        </th>
+        <td data-value="${escapeHtml(cat.label)}"><span class="badge cat-${escapeHtml(f.category)}">${escapeHtml(cat.label)}</span></td>
+        <td class="num" data-value="${pxVal != null ? pxVal : -1}">${pxHtml}</td>
+        <td class="num" data-value="${f.statedYield}">${f.statedYield.toFixed(2)}%</td>
+        <td class="num val-strong" data-value="${f.afterTax}">${f.afterTax.toFixed(2)}%</td>
+        <td class="num val-tey" data-value="${f.tey}">${f.tey.toFixed(2)}%</td>
+        <td class="num" data-value="${f.statePickupBps}">${edgeStr}</td>
+        <td class="num val-muted" data-value="${f.expenseRatio}">${Number(f.expenseRatio.toFixed(3))}%</td>
+        <td class="num" data-value="${f.duration}">${f.duration.toFixed(2)}</td>
+        <td data-value="${escapeHtml(f.taxLabel)}"><span class="badge ${f.taxBadgeCls}" title="${escapeHtml(f.taxDetail + (f.taxNote ? " — " + f.taxNote : ""))}">${escapeHtml(f.taxLabel)}</span></td>
+        <td class="num val-muted" data-value="${f.aumNum}">${escapeHtml(f.aum)}</td>
+        <td class="val-muted" data-value="${escapeHtml(f.asOf)}" style="font-family:var(--font-mono);font-size:0.74rem">${escapeHtml(f.asOf)}${f.isStale ? " ⚠" : ""}</td>
+      `;
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+    applyCurrentTableSort(false);
+  }
+
+  function applyCurrentTableSort(announce = true) {
+    const table = document.getElementById("yieldTable");
+    const tbody = document.getElementById("tableBody");
+    const headers = [...table.tHead.rows[0].cells];
+    const th = headers.find(h => h.dataset.key === state.sortKey);
+    if (!th) return;
+
+    headers.forEach(h => h.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", state.sortDir);
+
+    const rows = [...tbody.rows];
+    if (rows.length <= 1 && rows[0]?.cells.length === 1) return;
+
+    const idx = th.cellIndex;
+    const type = th.dataset.type;
+    const factor = state.sortDir === "ascending" ? 1 : -1;
+
+    // Pre-read cell values once before sorting
+    const keyed = rows.map(row => {
+      const cell = row.cells[idx];
+      const raw = cell.dataset.value ?? cell.textContent.trim();
+      return { row, val: type === "number" ? parseFloat(raw) : raw };
+    });
+
+    keyed.sort((a, b) =>
+      factor * (type === "number" ? (a.val - b.val) : collator.compare(a.val, b.val))
+    );
+
+    const reorder = () => {
+      for (const item of keyed) {
+        if (typeof tbody.moveBefore === "function") tbody.moveBefore(item.row, null);
+        else tbody.appendChild(item.row);
+      }
+    };
+    reorder();
+
+    if (announce) {
+      const label = th.querySelector("button")?.textContent.replace("▼", "").trim() || state.sortKey;
+      document.getElementById("sortStatus").textContent =
+        `Sorted by ${label}, ${state.sortDir}, ${keyed.length} rows`;
+    }
+  }
+
+  function handleSortButton(button) {
+    const th = button.closest("th");
+    if (!th) return;
+    const key = th.dataset.key;
+    const type = th.dataset.type;
+    if (state.sortKey === key) {
+      state.sortDir = state.sortDir === "ascending" ? "descending" : "ascending";
+    } else {
+      state.sortKey = key;
+      state.sortType = type;
+      state.sortDir = type === "number" ? "descending" : "ascending";
+    }
+    applyCurrentTableSort(true);
+  }
+
+  /* ================= STATE TEY MATRIX + COMPARATOR ================= */
+  function populateCompareSelects() {
+    const selA = document.getElementById("cmpA");
+    const selB = document.getElementById("cmpB");
+    const opts = allFunds
+      .map(f => `<option value="${escapeHtml(f.ticker)}">${escapeHtml(f.ticker)} — ${escapeHtml(f.name.slice(0, 34))} (${f.statedYield.toFixed(2)}%)</option>`)
+      .join("");
+    selA.innerHTML = opts;
+    selB.innerHTML = opts;
+    if (allFunds.some(f => f.ticker === state.cmpA)) selA.value = state.cmpA;
+    if (allFunds.some(f => f.ticker === state.cmpB)) selB.value = state.cmpB;
+  }
+
+  function renderComparator() {
+    const out = document.getElementById("compareResult");
+    const fA = allFunds.find(f => f.ticker === state.cmpA) || allFunds[0];
+    const fB = allFunds.find(f => f.ticker === state.cmpB) || allFunds[1];
+    if (!fA || !fB) { out.innerHTML = ""; return; }
+
+    const amt = Math.max(0, Number(state.cmpAmount) || 0);
+    const incA = amt * (fA.afterTax / 100);
+    const incB = amt * (fB.afterTax / 100);
+    const diffInc = Math.abs(incA - incB);
+    const winner = fA.afterTax > fB.afterTax + 0.005 ? fA : (fB.afterTax > fA.afterTax + 0.005 ? fB : null);
+
+    // Exact breakeven state tax rate s* where AfterTax(A) == AfterTax(B)
+    // Y_A*(1 - fedA - s*sensA) = Y_B*(1 - fedB - s*sensB)
+    const fedDec = effectiveFedDecimal();
+    const stateDec = effectiveStateDecimal();
+    const sensFor = (f) => {
+      if (f.ticker === "BOXX") return boxxTaxProfile(fedDec, stateDec, state.boxxMode).stateSensitivity;
+      return 1 - f.exemptPct;
+    };
+    const fedA = fA.effFed, fedB = fB.effFed;
+    const sensA = sensFor(fA), sensB = sensFor(fB);
+    const num = fA.statedYield * (1 - fedA) - fB.statedYield * (1 - fedB);
+    const den = fA.statedYield * sensA - fB.statedYield * sensB;
+    let breakevenTxt = "Same state-tax sensitivity";
+    if (Math.abs(den) > 1e-6) {
+      const sStar = (num / den) * 100;
+      if (sStar >= 0 && sStar <= 25) {
+        const lowerSens = sensA < sensB ? fA.ticker : fB.ticker;
+        breakevenTxt = `${sStar.toFixed(2)}% state rate (${lowerSens} wins above this)`;
+      } else {
+        const alwaysWin = fA.afterTax >= fB.afterTax ? fA.ticker : fB.ticker;
+        breakevenTxt = `${alwaysWin} leads across 0%–25% state rates`;
+      }
+    }
+
+    const card = (f, inc, isWin) => `
+      <div class="compare-card ${isWin ? "winner" : ""}">
+        <h4>
+          <span>${escapeHtml(f.ticker)} <span style="font-weight:400;color:var(--muted);font-size:0.74rem">${escapeHtml(f.issuer)}</span></span>
+          ${isWin ? `<span class="badge tax-exempt">Leads</span>` : ""}
+        </h4>
+        <div class="compare-kv"><span>Stated yield</span><span>${f.statedYield.toFixed(2)}%</span></div>
+        <div class="compare-kv"><span>After-tax yield</span><span style="color:var(--green)">${f.afterTax.toFixed(2)}%</span></div>
+        <div class="compare-kv"><span>Tax-equivalent (TEY)</span><span style="color:var(--accent)">${f.tey.toFixed(2)}%</span></div>
+        <div class="compare-kv"><span>Tax profile / Eff. rate</span><span>${escapeHtml(f.taxLabel)} · ${(f.totalTaxRate * 100).toFixed(1)}%</span></div>
+        <div class="compare-kv"><span>Duration / ER</span><span>${f.duration.toFixed(2)}y · ${f.expenseRatio}%</span></div>
+        <div class="compare-kv"><span>Est. annual after-tax ($)</span><span>$${Math.round(inc).toLocaleString()}</span></div>
+      </div>
+    `;
+
+    out.innerHTML = `
+      ${card(fA, incA, winner === fA)}
+      ${card(fB, incB, winner === fB)}
+      <div class="compare-card">
+        <h4><span>Verdict @ ${state.stateRate.toFixed(1)}% state</span></h4>
+        <div class="compare-kv"><span>After-tax spread</span><span>${Math.abs(fA.afterTax - fB.afterTax).toFixed(2)}% (${Math.round(Math.abs(fA.afterTax - fB.afterTax) * 100)} bps)</span></div>
+        <div class="compare-kv"><span>Annual income edge</span><span style="color:var(--green)">${winner ? `${escapeHtml(winner.ticker)} +$${Math.round(diffInc).toLocaleString()}/yr` : "Tie"}</span></div>
+        <div class="compare-kv"><span>Duration delta</span><span>${(fB.duration - fA.duration >= 0 ? "+" : "")}${(fB.duration - fA.duration).toFixed(2)}y (${escapeHtml(fB.ticker)} vs ${escapeHtml(fA.ticker)})</span></div>
+        <div class="compare-kv"><span>Breakeven state rate</span><span style="color:var(--accent)">${escapeHtml(breakevenTxt)}</span></div>
+      </div>
+    `;
+  }
+
+  function renderTEYMatrix() {
+    renderComparator();
+    const fedDec = effectiveFedDecimal();
+    const fedLabel = (fedDec * 100).toFixed(1).replace(/\.0$/, "");
+    document.getElementById("teySubtitle").textContent =
+      `At ${fedLabel}% federal rate: pre-tax yield a fully taxable fund must earn to match top state-exempt funds`;
+
+    const exemptFunds = visibleFunds
+      .filter(f => f.exemptPct >= 0.9)
+      .sort((a, b) => b.statedYield - a.statedYield)
+      .slice(0, 7);
+
+    const grid = document.getElementById("teyGrid");
+    if (!exemptFunds.length) {
+      grid.innerHTML = `<p style="color:var(--muted)">No state-exempt funds match the current filter.</p>`;
+      return;
+    }
+
+    grid.innerHTML = STATE_BRACKETS.map(b => {
+      const sDec = b.rate / 100;
+      const rows = exemptFunds.map(f => {
+        const m = computeFundMetrics(f, fedDec, sDec, state.boxxMode);
+        return `
+          <div class="tey-row">
+            <div class="tey-left">
+              <span class="tey-ticker">${escapeHtml(f.ticker)}</span>
+              <span class="tey-raw">${f.statedYield.toFixed(2)}% · ${f.duration.toFixed(1)}y</span>
+            </div>
+            <span class="tey-right">${m.tey.toFixed(2)}%</span>
+          </div>
+        `;
+      }).join("");
+      return `
+        <div class="tey-card">
+          <div class="tey-card-head">
+            <span class="tey-state">${escapeHtml(b.name)}</span>
+            <span class="tey-rate">${b.rate.toFixed(b.rate % 1 ? 2 : 1)}% State</span>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* ================= DURATION LADDER & TREASURY.GOV ================= */
+  function renderLadder() {
+    const buckets = [
+      { name: "0 – 0.5y", desc: "Ultra-Short / Cash / T-Bills / CLOs", min: 0, max: 0.501 },
+      { name: "0.5 – 2.0y", desc: "Short Maturity", min: 0.501, max: 2.001 },
+      { name: "2.0 – 5.0y", desc: "Short-Intermediate Belly", min: 2.001, max: 5.001 },
+      { name: "5.0 – 10.0y", desc: "Intermediate Core & Curve", min: 5.001, max: 10.001 },
+      { name: "10y+", desc: "Long Duration / Convexity", min: 10.001, max: 999 },
+    ];
+
+    const html = buckets.map(b => {
+      const list = visibleFunds.filter(f => f.duration >= b.min && f.duration < b.max);
+      if (!list.length) return "";
+      const avgY = list.reduce((s, f) => s + f.statedYield, 0) / list.length;
+      const avgAT = list.reduce((s, f) => s + f.afterTax, 0) / list.length;
+      const avgTEY = list.reduce((s, f) => s + f.tey, 0) / list.length;
+      const avgER = list.reduce((s, f) => s + f.expenseRatio, 0) / list.length;
+      const best = list.reduce((bestF, f) => f.afterTax > bestF.afterTax ? f : bestF);
+      const chips = [...list]
+        .sort((a, b2) => b2.afterTax - a.afterTax)
+        .map(f => `<a class="ticker-chip" href="${escapeHtml(f.source)}" target="_blank" rel="noopener"><strong>${escapeHtml(f.ticker)}</strong> <span style="color:var(--green)">${f.afterTax.toFixed(2)}%</span></a>`)
+        .join("");
+
+      return `
+        <div class="ladder-bucket">
+          <div class="ladder-head">
+            <h4>${b.name}</h4>
+            <span>${b.desc} · ${list.length} fund${list.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="ladder-metrics">
+            <div class="l-metric"><div class="l-lab">Avg Stated</div><div class="l-val">${avgY.toFixed(2)}%</div></div>
+            <div class="l-metric"><div class="l-lab">Avg After-Tax</div><div class="l-val" style="color:var(--green)">${avgAT.toFixed(2)}%</div></div>
+            <div class="l-metric"><div class="l-lab">Avg TEY</div><div class="l-val" style="color:var(--accent)">${avgTEY.toFixed(2)}%</div></div>
+            <div class="l-metric"><div class="l-lab">Avg Expense</div><div class="l-val">${avgER.toFixed(2)}%</div></div>
+            <div class="l-metric"><div class="l-lab">Top After-Tax</div><div class="l-val">${escapeHtml(best.ticker)} (${best.afterTax.toFixed(2)}%)</div></div>
+          </div>
+          <div class="ticker-chips">${chips}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("ladderBuckets").innerHTML = html || `<p style="color:var(--muted)">No funds match current filters.</p>`;
+
+    // Official Treasury.gov rates
+    const tMeta = document.getElementById("tgovMeta");
+    const tGrid = document.getElementById("tgovGrid");
+    const rates = treasuryGovData?.rates || [];
+    tMeta.textContent = treasuryGovData?.asOf
+      ? `Source: ${treasuryGovData.source || "Treasury.gov FiscalData API"} · Record date ${treasuryGovData.asOf}`
+      : "Source: api.fiscaldata.treasury.gov";
+    tGrid.innerHTML = rates.length
+      ? rates.map(r => `
+          <div class="tgov-card">
+            <div class="tgov-sec">${escapeHtml(r.security)}</div>
+            <div class="tgov-rate">${Number(r.rate).toFixed(3)}%</div>
+            <div class="tgov-date">As of ${escapeHtml(r.date || treasuryGovData.asOf || "")}</div>
+          </div>
+        `).join("")
+      : `<p style="color:var(--muted)">Treasury.gov FiscalData rates unavailable offline.</p>`;
+  }
+
+  function renderAll() {
+    recomputeAll();
     updateStatusBadge();
     renderTape();
     renderInsights();
-    document.getElementById("scatterCard").style.display = currentMode === "scatter" ? "block" : "none";
-    document.getElementById("tableCard").style.display = currentMode === "table" ? "block" : "none";
-    document.getElementById("ladderCard").style.display = currentMode === "ladder" ? "block" : "none";
-    if (currentMode === "scatter") renderScatter();
-    else if (currentMode === "table") renderTable();
-    else renderLadder();
+
+    if (state.activeTab === "panel-scatter") renderScatter();
+    else if (state.activeTab === "panel-ranking") renderBarChart();
+    else if (state.activeTab === "panel-table") buildTableRows();
+    else if (state.activeTab === "panel-tey") renderTEYMatrix();
+    else if (state.activeTab === "panel-ladder") renderLadder();
   }
 
-  document.getElementById("stateRate").addEventListener("input", (e) => {
-    stateRate = parseFloat(e.target.value);
-    document.getElementById("stateRateValue").textContent = stateRate.toFixed(1) + "%";
-    render();
-  });
+  /* ================= ACCESSIBLE TABS ================= */
+  const tabButtons = [...document.querySelectorAll('[role="tab"]')];
+  const tabPanels = [...document.querySelectorAll('[role="tabpanel"]')];
 
-  document.querySelectorAll(".mode-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentMode = btn.dataset.mode;
-      render();
+  function selectTab(btn, focusTab = false) {
+    const targetId = btn.dataset.panel;
+    state.activeTab = targetId;
+    tabButtons.forEach(t => {
+      const sel = t === btn;
+      t.setAttribute("aria-selected", String(sel));
+      t.toggleAttribute("focusgroupstart", sel);
+      t.tabIndex = sel ? 0 : -1;
+    });
+    tabPanels.forEach(p => {
+      p.hidden = p.id !== targetId;
+    });
+    if (focusTab) btn.focus();
+    btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    renderAll();
+  }
+
+  tabButtons.forEach((btn, idx) => {
+    btn.tabIndex = idx === 0 ? 0 : -1;
+    btn.addEventListener("click", () => selectTab(btn));
+    // Keyboard roving fallback for browsers without native focusgroup
+    btn.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = tabButtons[(idx + 1) % tabButtons.length];
+      else if (e.key === "ArrowLeft") next = tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+      else if (e.key === "Home") next = tabButtons[0];
+      else if (e.key === "End") next = tabButtons[tabButtons.length - 1];
+      if (next) {
+        e.preventDefault();
+        selectTab(next, true);
+      }
     });
   });
 
-  document.querySelectorAll(".filter-btn").forEach(btn => {
+  /* ================= EVENT WIRING ================= */
+  document.getElementById("fedBracket").addEventListener("change", e => {
+    state.fedRate = parseFloat(e.target.value);
+    renderAll();
+  });
+  document.getElementById("niitToggle").addEventListener("change", e => {
+    state.niit = e.target.checked;
+    renderAll();
+  });
+  document.getElementById("boxxMode").addEventListener("change", e => {
+    state.boxxMode = e.target.value;
+    renderAll();
+  });
+
+  function setStateRate(val) {
+    state.stateRate = Math.max(0, Math.min(14.8, Number(val) || 0));
+    document.getElementById("stateRate").value = state.stateRate.toFixed(1);
+    document.getElementById("stateRateValue").textContent = `${state.stateRate.toFixed(1)}%`;
+    document.querySelectorAll(".state-preset").forEach(b => {
+      const match = Math.abs(parseFloat(b.dataset.rate) - state.stateRate) < 0.06;
+      b.classList.toggle("active", match);
+    });
+    renderAll();
+  }
+  document.getElementById("stateRate").addEventListener("input", e => setStateRate(e.target.value));
+  document.querySelectorAll(".state-preset").forEach(btn => {
+    btn.addEventListener("click", () => setStateRate(btn.dataset.rate));
+  });
+
+  document.querySelectorAll(".dur-filter").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".dur-filter").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
       btn.classList.add("active");
-      durationFilter = btn.dataset.filter;
-      render();
+      btn.setAttribute("aria-pressed", "true");
+      state.durFilter = btn.dataset.dur;
+      renderAll();
     });
   });
 
+  document.querySelectorAll(".cat-filter").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cat-filter").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      state.catFilter = btn.dataset.cat;
+      renderAll();
+    });
+  });
+
+  document.getElementById("exemptOnly").addEventListener("change", e => {
+    state.exemptOnly = e.target.checked;
+    renderAll();
+  });
+  document.getElementById("searchInput").addEventListener("input", e => {
+    state.search = e.target.value;
+    renderAll();
+  });
+
+  document.querySelectorAll(".scatter-y").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scatter-y").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-pressed", "true");
+      state.scatterY = btn.dataset.y;
+      renderScatter();
+    });
+  });
+  document.querySelectorAll(".scatter-scale").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scatter-scale").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-pressed", "true");
+      state.scatterScale = btn.dataset.scale;
+      renderScatter();
+    });
+  });
+  document.querySelectorAll(".scatter-color").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scatter-color").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-pressed", "true");
+      state.scatterColor = btn.dataset.color;
+      renderScatter();
+    });
+  });
+  document.querySelectorAll(".bar-metric").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".bar-metric").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.add("active"); btn.setAttribute("aria-pressed", "true");
+      state.barMetric = btn.dataset.metric;
+      renderBarChart();
+    });
+  });
+
+  // Scatter canvas hover & click
+  const scatterCanvas = document.getElementById("scatterCanvas");
+  const scatterTip = document.getElementById("scatterTooltip");
+  let hoveredScatter = null;
+  scatterCanvas.addEventListener("mousemove", e => {
+    const r = scatterCanvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 18;
+    for (const t of scatterHitTargets) {
+      const d = Math.hypot(mx - t.x, my - t.y);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    hoveredScatter = best;
+    scatterCanvas.style.cursor = best ? "pointer" : "crosshair";
+    if (best) {
+      scatterTip.innerHTML = formatTooltipHtml(best.f);
+      positionTooltip(scatterTip, r, best.x, best.y);
+    } else {
+      scatterTip.classList.remove("visible");
+    }
+  });
+  scatterCanvas.addEventListener("mouseleave", () => {
+    hoveredScatter = null;
+    scatterTip.classList.remove("visible");
+  });
+  scatterCanvas.addEventListener("click", () => {
+    if (hoveredScatter?.f?.source && hoveredScatter.f.source !== "#") {
+      window.open(hoveredScatter.f.source, "_blank", "noopener");
+    }
+  });
+
+  // Bar canvas hover & click
+  const barCanvas = document.getElementById("barCanvas");
+  const barTip = document.getElementById("barTooltip");
+  let hoveredBar = null;
+  barCanvas.addEventListener("mousemove", e => {
+    const r = barCanvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const hit = barHitTargets.find(t => mx >= t.x0 && mx <= t.x1 && my >= t.y0 && my <= t.y1) || null;
+    hoveredBar = hit;
+    barCanvas.style.cursor = hit ? "pointer" : "default";
+    if (hit) {
+      barTip.innerHTML = formatTooltipHtml(hit.f);
+      positionTooltip(barTip, r, Math.min(mx, r.width - 10), hit.midY);
+    } else {
+      barTip.classList.remove("visible");
+    }
+  });
+  barCanvas.addEventListener("mouseleave", () => {
+    hoveredBar = null;
+    barTip.classList.remove("visible");
+  });
+  barCanvas.addEventListener("click", () => {
+    if (hoveredBar?.f?.source && hoveredBar.f.source !== "#") {
+      window.open(hoveredBar.f.source, "_blank", "noopener");
+    }
+  });
+
+  // Sortable table invoker command + fallback (Modern Web Guidance)
+  const yieldTable = document.getElementById("yieldTable");
+  yieldTable.addEventListener("command", e => {
+    if (e.command === "--sort") handleSortButton(e.source);
+  });
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    for (const button of yieldTable.tHead.querySelectorAll('button[command="--sort"]')) {
+      button.addEventListener("click", () => handleSortButton(button));
+    }
+  }
+
+  // Comparator inputs
+  document.getElementById("cmpA").addEventListener("change", e => { state.cmpA = e.target.value; renderComparator(); });
+  document.getElementById("cmpB").addEventListener("change", e => { state.cmpB = e.target.value; renderComparator(); });
+  document.getElementById("cmpAmount").addEventListener("input", e => { state.cmpAmount = parseFloat(e.target.value) || 0; renderComparator(); });
+
+  // Theme toggle
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = state.theme;
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+    renderAll();
+  });
+
+  // Refresh button
+  document.getElementById("refreshBtn").addEventListener("click", async () => {
+    await loadFundsJson();
+    await pullLivePrices();
+    renderAll();
+  });
+
+  // RFC-4180 CSV Export
+  function csvEsc(v) {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
   document.getElementById("exportBtn").addEventListener("click", () => {
-    const csv = ["Ticker,Issuer,Stated Yield,After-Tax Yield,Tax Savings,Duration,State Tax,As Of,Price"];
-    funds.forEach(f => {
-      const px = (PX[f.ticker] && PX[f.ticker].last != null) ? PX[f.ticker].last.toFixed(2) : "";
-      csv.push([f.ticker, f.issuer, f.statedYield.toFixed(2)+"%", f.afterTax.toFixed(2)+"%", f.taxSavings.toFixed(2)+"%", f.duration.toFixed(1), f.stateTax, f.asOf, px].join(","));
+    const header = [
+      "Ticker", "Name", "Issuer", "Category", "Price", "Stated Yield (%)",
+      "After-Tax Yield (%)", "Tax-Equivalent Yield (%)", "Tax Edge (bps)",
+      "Expense Ratio (%)", "Duration (y)", "Tax Profile", "Eff. Tax Rate (%)", "AUM", "As Of",
+    ];
+    const rows = [header.map(csvEsc).join(",")];
+    visibleFunds.forEach(f => {
+      const px = PX[f.ticker]?.last ?? f.price;
+      rows.push([
+        f.ticker, f.name, f.issuer, CATEGORY_META[f.category]?.label || f.category,
+        px != null ? px.toFixed(2) : "",
+        f.statedYield.toFixed(2), f.afterTax.toFixed(2), f.tey.toFixed(2),
+        Math.round(f.statePickupBps), f.expenseRatio, f.duration.toFixed(2),
+        f.taxLabel, (f.totalTaxRate * 100).toFixed(1), f.aum, f.asOf,
+      ].map(csvEsc).join(","));
     });
-    const blob = new Blob([csv.join("\n")], { type: "text/csv" });
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "taxyield-pro.csv";
+    a.download = `taxyield-pro-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   });
 
-  document.getElementById("refreshBtn").addEventListener("click", async () => {
-    await loadFundsJson();
+  // Resize observer for crisp canvas redraws
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (state.activeTab === "panel-scatter") renderScatter();
+      else if (state.activeTab === "panel-ranking") renderBarChart();
+    }, 80);
+  });
+
+  // Auto-refresh live quotes every 5 minutes
+  setInterval(async () => {
     await pullLivePrices();
-    render();
-  });
+    renderAll();
+  }, 5 * 60 * 1000);
 
-  document.addEventListener("click", (e) => {
-    const th = e.target.closest("#yieldTable th[data-key]");
-    if (!th) return;
-    const key = th.getAttribute("data-key");
-    const type = th.getAttribute("data-type");
-    const current = sortState[key] || { dir: "asc" };
-    const newDir = current.dir === "asc" ? "desc" : "asc";
-    sortState = { [key]: { dir: newDir } };
-    document.querySelectorAll("#yieldTable thead th").forEach(h => h.classList.remove("sorted-asc", "sorted-desc"));
-    th.classList.add(newDir === "asc" ? "sorted-asc" : "sorted-desc");
-    funds.sort((a, b) => {
-      let av = a[key], bv = b[key];
-      if (key === "price") {
-        av = (PX[a.ticker] && PX[a.ticker].last != null) ? PX[a.ticker].last : -1;
-        bv = (PX[b.ticker] && PX[b.ticker].last != null) ? PX[b.ticker].last : -1;
-      }
-      if (type === "number") { av = parseFloat(av); bv = parseFloat(bv); }
-      if (av < bv) return newDir === "asc" ? -1 : 1;
-      if (av > bv) return newDir === "asc" ? 1 : -1;
-      return 0;
-    });
-    renderTable();
-  });
-
-  setInterval(async () => { await pullLivePrices(); render(); }, 5 * 60 * 1000);
-  setInterval(() => { checkFreshness(allFunds); updateStatusBadge(); }, 15 * 60 * 1000);
-
+  // Boot
   (async function boot() {
     await loadFundsJson();
-    render();
+    renderAll();
     await pullLivePrices();
-    render();
+    renderAll();
   })();
+})();
 </script>
 </body>
 </html>

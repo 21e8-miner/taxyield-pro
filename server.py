@@ -1,59 +1,74 @@
 #!/usr/bin/env python3
 """
-TaxYield Pro — local quote backend.
+TaxYield Pro — unified local quote & Treasury.gov backend.
 
-Serves the board and proxies Yahoo Finance via yfinance so the browser
-does not depend on broken public CORS proxies.
+Serves the TaxYield Pro board, proxies live Yahoo Finance marks (using yfinance when
+installed, or fast concurrent stdlib Yahoo v8 chart API with zero dependencies), and
+serves official Treasury.gov FiscalData average interest rates.
 
-  python3 server.py
-  → http://127.0.0.1:8765/
+Usage:
+  python3 server.py            # http://127.0.0.1:8775/ (auto-opens browser)
+  python3 server.py 8775 --no-open
 
 Endpoints:
-  GET /                 → index.html
-  GET /api/health       → {ok, service, cache_size}
-  GET /api/quotes?symbols=CL=F,DHT,...
-                        → {quotes: {SYM: {last, prev, chg, pct}}, source, cached}
-  GET /api/quote?s=CL=F → single-symbol shape
+  GET /                       -> index.html
+  GET /data/<file>            -> static fund book JSON (e.g. data/funds.json)
+  GET /api/health             -> {ok, service, backend, cache_size}
+  GET /api/quotes?symbols=... -> {quotes: {SYM: {last, prev, chg, pct}}, source, ...}
+  GET /api/quote?s=SGOV       -> single-symbol quote
+  GET /api/treasury-rates     -> Treasury.gov FiscalData average interest rates
 """
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import math
 import sys
 import threading
 import time
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 HTML_FILE = BASE_DIR / "index.html"
-sys.path.insert(0, str(BASE_DIR))
+CASH_HTML_FILE = BASE_DIR / "cash.html"
 PORT = 8775
-CACHE_TTL = 45.0  # seconds — desk board, not HFT
+CACHE_TTL = 45.0        # seconds — desk board quotes
+TREASURY_TTL = 300.0    # seconds — Treasury.gov FiscalData rates
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
+
+TREASURY_GOV_SECURITIES = [
+    "Treasury Bills",
+    "Treasury Floating Rate Notes (FRN)",
+    "Treasury Notes",
+    "Treasury Bonds",
+    "Treasury Inflation-Protected Securities (TIPS)",
+    "Total Marketable",
+]
 
 _CACHE: dict[str, dict] = {}
 _CACHE_LOCK = threading.Lock()
 _FETCH_LOCK = threading.Lock()
+_TREASURY_CACHE: dict = {"ts": 0.0, "data": None}
+_TREASURY_LOCK = threading.Lock()
 
 try:
-    import yfinance as yf
-    import pandas as pd
-except ImportError:
-    print("Installing yfinance (one-time)…", flush=True)
-    import subprocess
+    import yfinance as yf  # type: ignore
+    import pandas as pd  # type: ignore
 
-    subprocess.check_call(
-        [sys.executable, "-m", "pip", "install", "--quiet", "yfinance", "pandas"],
-    )
-    import yfinance as yf
-    import pandas as pd
+    HAS_YFINANCE = True
+except ImportError:
+    yf = None
+    pd = None
+    HAS_YFINANCE = False
 
 
 def _parse_symbols(raw: str | None) -> list[str]:
@@ -63,10 +78,55 @@ def _parse_symbols(raw: str | None) -> list[str]:
     seen: set[str] = set()
     for part in raw.split(","):
         s = part.strip()
-        if not s or s in seen:
+        if not s or s in seen or len(s) > 15:
             continue
         seen.add(s)
         out.append(s)
+    return out
+
+
+def _yahoo_v8_one(symbol: str) -> tuple[str, dict | None]:
+    url = (
+        f"https://query1.finance.yahoo.com/v8/finance/chart/"
+        f"{urllib.parse.quote(symbol, safe='')}?interval=1d&range=5d"
+    )
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        res = (payload.get("chart") or {}).get("result") or []
+        if not res:
+            return symbol, None
+        meta = res[0].get("meta") or {}
+        last = meta.get("regularMarketPrice")
+        if last is None:
+            return symbol, None
+        last_f = float(last)
+        if not math.isfinite(last_f) or last_f <= 0:
+            return symbol, None
+        prev = meta.get("chartPreviousClose") or meta.get("previousClose")
+        prev_f = float(prev) if prev is not None else None
+        out: dict = {"last": last_f, "prev": prev_f}
+        if prev_f is not None and math.isfinite(prev_f) and prev_f != 0:
+            chg = last_f - prev_f
+            out["chg"] = chg
+            out["pct"] = (chg / abs(prev_f)) * 100.0
+        return symbol, out
+    except Exception:
+        return symbol, None
+
+
+def _pull_yahoo_v8(symbols: list[str]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    if not symbols:
+        return out
+    workers = min(8, len(symbols))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        for sym, q in ex.map(_yahoo_v8_one, symbols):
+            if q:
+                out[sym] = q
     return out
 
 
@@ -76,61 +136,19 @@ def _from_closes(closes) -> dict | None:
         return None
     last = float(closes.iloc[-1])
     prev = float(closes.iloc[-2]) if len(closes) > 1 else None
-    if not (last == last):  # NaN
+    if not math.isfinite(last):
         return None
     out: dict = {"last": last, "prev": prev}
-    if prev is not None and prev != 0:
+    if prev is not None and math.isfinite(prev) and prev != 0:
         out["chg"] = last - prev
         out["pct"] = (out["chg"] / abs(prev)) * 100.0
     return out
 
 
-def fetch_quotes(symbols: list[str]) -> tuple[dict[str, dict], str]:
-    """Return ({sym: quote}, source_label). Uses short TTL cache."""
-    if not symbols:
-        return {}, "empty"
-
-    now = time.time()
-    result: dict[str, dict] = {}
-    missing: list[str] = []
-
-    with _CACHE_LOCK:
-        for s in symbols:
-            hit = _CACHE.get(s)
-            if hit and now - hit["ts"] <= CACHE_TTL:
-                result[s] = {k: v for k, v in hit["q"].items()}
-            else:
-                missing.append(s)
-
-    if not missing:
-        return result, "cache"
-
-    # Serialize upstream pulls so concurrent browser tabs don't stampede Yahoo
-    with _FETCH_LOCK:
-        now = time.time()
-        still: list[str] = []
-        with _CACHE_LOCK:
-            for s in missing:
-                hit = _CACHE.get(s)
-                if hit and now - hit["ts"] <= CACHE_TTL:
-                    result[s] = {k: v for k, v in hit["q"].items()}
-                else:
-                    still.append(s)
-        if still:
-            fresh = _pull_yfinance(still)
-            with _CACHE_LOCK:
-                for s, q in fresh.items():
-                    _CACHE[s] = {"ts": time.time(), "q": q}
-                    result[s] = dict(q)
-
-    return result, "yfinance"
-
-
 def _pull_yfinance(symbols: list[str]) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    if not symbols:
+    if not symbols or not HAS_YFINANCE:
         return out
-
     try:
         data = yf.download(
             symbols,
@@ -155,30 +173,108 @@ def _pull_yfinance(symbols: list[str]) -> dict[str, dict]:
             except Exception:
                 continue
     except Exception as e:
-        print(f"[quotes] batch download failed: {e}", flush=True)
+        print(f"[quotes] yfinance batch failed: {e}", flush=True)
 
-    # Retry misses one-by-one (international tickers, thin names)
-    for sym in symbols:
-        if sym in out:
+    missing = [s for s in symbols if s not in out]
+    if missing:
+        out.update(_pull_yahoo_v8(missing))
+    return out
+
+
+def fetch_quotes(symbols: list[str]) -> tuple[dict[str, dict], str]:
+    """Return ({sym: quote}, source_label) using short TTL cache."""
+    if not symbols:
+        return {}, "empty"
+
+    now = time.time()
+    result: dict[str, dict] = {}
+    missing: list[str] = []
+
+    with _CACHE_LOCK:
+        for s in symbols:
+            hit = _CACHE.get(s)
+            if hit and now - hit["ts"] <= CACHE_TTL:
+                result[s] = dict(hit["q"])
+            else:
+                missing.append(s)
+
+    if not missing:
+        return result, "cache"
+
+    with _FETCH_LOCK:
+        now = time.time()
+        still: list[str] = []
+        with _CACHE_LOCK:
+            for s in missing:
+                hit = _CACHE.get(s)
+                if hit and now - hit["ts"] <= CACHE_TTL:
+                    result[s] = dict(hit["q"])
+                else:
+                    still.append(s)
+        if still:
+            fresh = _pull_yfinance(still) if HAS_YFINANCE else _pull_yahoo_v8(still)
+            ts = time.time()
+            with _CACHE_LOCK:
+                for s, q in fresh.items():
+                    _CACHE[s] = {"ts": ts, "q": q}
+                    result[s] = dict(q)
+
+    return result, ("yfinance" if HAS_YFINANCE else "yahoo-v8")
+
+
+def fetch_treasury_gov_rates() -> dict:
+    """Fetch official U.S. Treasury average interest rates from FiscalData API (5m cache)."""
+    now = time.time()
+    with _TREASURY_LOCK:
+        if _TREASURY_CACHE["data"] and now - _TREASURY_CACHE["ts"] <= TREASURY_TTL:
+            return dict(_TREASURY_CACHE["data"], cached=True)
+
+    url = (
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/"
+        "accounting/od/avg_interest_rates?sort=-record_date&page[size]=50"
+    )
+    req = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+
+    seen: set[str] = set()
+    rates: list[dict] = []
+    latest_date = None
+    for row in payload.get("data") or []:
+        sec = row.get("security_desc") or ""
+        if sec not in TREASURY_GOV_SECURITIES or sec in seen:
             continue
         try:
-            h = yf.Ticker(sym).history(period="5d", auto_adjust=True)
-            if h is None or h.empty:
-                continue
-            q = _from_closes(h["Close"])
-            if q:
-                out[sym] = q
-        except Exception as e:
-            print(f"[quotes] {sym}: {e}", flush=True)
+            rate_val = round(float(row.get("avg_interest_rate_amt")), 3)
+        except (TypeError, ValueError):
+            continue
+        rec_date = row.get("record_date")
+        if latest_date is None and rec_date:
+            latest_date = rec_date
+        seen.add(sec)
+        rates.append({"security": sec, "rate": rate_val, "date": rec_date})
 
+    order = {name: i for i, name in enumerate(TREASURY_GOV_SECURITIES)}
+    rates.sort(key=lambda r: order.get(r["security"], 99))
+
+    out = {
+        "source": "Treasury.gov FiscalData API",
+        "asOf": latest_date,
+        "rates": rates,
+        "cached": False,
+    }
+    with _TREASURY_LOCK:
+        _TREASURY_CACHE["ts"] = time.time()
+        _TREASURY_CACHE["data"] = out
     return out
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "TheMiddle/1.0"
+    server_version = "TaxYieldPro/3.0"
 
     def log_message(self, fmt, *args):
-        # Quiet default access log; keep errors.
         if args and str(args[0]).startswith(("4", "5")):
             super().log_message(fmt, *args)
 
@@ -206,15 +302,14 @@ class Handler(BaseHTTPRequestHandler):
                     "ok": True,
                     "status": "ok",
                     "service": "taxyield-pro",
+                    "version": "3.0.0",
                     "port": self.server.server_address[1],
+                    "backend": "yfinance" if HAS_YFINANCE else "yahoo-v8",
                     "cache_size": n,
                     "cache_ttl_s": CACHE_TTL,
-                    "yfinance": True,
-                    
                 }
             )
             return
-
 
         if path in ("/api/quotes", "/quotes"):
             symbols = _parse_symbols((qs.get("symbols") or qs.get("s") or [""])[0])
@@ -249,17 +344,26 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"symbol": sym, "source": source, **q})
             return
 
-        # Static data (fund book JSON for Pages + local)
+        if path in ("/api/treasury-rates", "/api/treasury-data"):
+            try:
+                self._json(fetch_treasury_gov_rates())
+            except Exception as e:
+                self._json({"error": str(e), "rates": []}, status=502)
+            return
+
         if path.startswith("/data/"):
             rel = path.lstrip("/")
-            # path traversal guard
             target = (BASE_DIR / rel).resolve()
             if not str(target).startswith(str(BASE_DIR.resolve())):
                 self.send_error(403)
                 return
             if target.is_file():
                 body = target.read_bytes()
-                ctype = "application/json; charset=utf-8" if target.suffix == ".json" else "application/octet-stream"
+                ctype = (
+                    "application/json; charset=utf-8"
+                    if target.suffix == ".json"
+                    else "application/octet-stream"
+                )
                 self.send_response(200)
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(body)))
@@ -268,6 +372,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             self.send_error(404)
+            return
+
+        if path in ("/cash", "/cash/", "/cash.html"):
+            if not CASH_HTML_FILE.exists():
+                self.send_error(404, "cash.html not found")
+                return
+            body = CASH_HTML_FILE.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self._cors()
+            self.end_headers()
+            self.wfile.write(body)
             return
 
         if path in ("/", "/index.html"):
@@ -302,9 +419,12 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     port = PORT
-    if len(sys.argv) > 1:
+    for arg in sys.argv[1:]:
+        if arg.startswith("-"):
+            continue
         try:
-            port = int(sys.argv[1])
+            port = int(arg)
+            break
         except ValueError:
             pass
 
@@ -315,12 +435,15 @@ def main():
         httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
     url = f"http://127.0.0.1:{port}/"
-    print("═" * 56)
-    print("  TaxYield Pro — quote backend")
-    print(f"  board   {url}")
-    print(f"  health  {url}api/health")
-    print(f"  quotes  {url}api/quotes?symbols=SGOV,TLT,^TNX")
-    print("═" * 56)
+    mode = "yfinance" if HAS_YFINANCE else "yahoo-v8 (zero-dep)"
+    print("=" * 60)
+    print(f"  TaxYield Pro v3 — local desk server ({mode})")
+    print(f"  board     {url}")
+    print(f"  cash mgmt {url}cash")
+    print(f"  health    {url}api/health")
+    print(f"  quotes    {url}api/quotes?symbols=SGOV,JAAA,TLT,^TNX")
+    print(f"  treasury  {url}api/treasury-rates")
+    print("=" * 60, flush=True)
 
     if "--no-open" not in sys.argv:
         try:

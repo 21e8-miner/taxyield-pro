@@ -1,10 +1,10 @@
 name: Update Yields
 
 # 9:00 America/New_York ≈ 13:00 UTC (EDT) / 14:00 UTC (EST).
-# Run weekdays so the desk is fresh each morning; manual run anytime.
+# Runs weekdays so the 36-fund book, Treasury curve, and FiscalData rates stay current.
 on:
   schedule:
-    - cron: "0 13 * * 1-5" # ~9am Eastern during daylight time
+    - cron: "0 13 * * 1-5"
   workflow_dispatch:
     inputs:
       reason:
@@ -36,9 +36,9 @@ jobs:
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
-          pip install "yfinance>=0.2.40" "pandas>=2.0"
+          pip install -r requirements.txt
 
-      - name: Update yields & prices
+      - name: Update yields, prices, AUM & Treasury.gov rates
         run: python scripts/update_yields.py
 
       - name: Commit & push if changed
@@ -50,5 +50,5 @@ jobs:
             echo "No fund data changes to commit."
             exit 0
           fi
-          git commit -m "chore: update yields and prices ($(date -u +%Y-%m-%d))"
+          git commit -m "chore: update yields, AUM, and Treasury curve ($(date -u +%Y-%m-%d))"
           git push

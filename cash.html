@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>TaxYield Cash — Dual-Risk Cash &amp; Liquidity Management</title>
+<meta name="description" content="TaxYield Cash: institutional after-tax cash management separating interest-rate duration from credit spread duration and liquidity stress drawdowns." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="TaxYield Cash — Dual-Risk Liquidity &amp; After-Tax Cash Management" />
+<meta property="og:description" content="Compare T-Bills, Floating Treasuries, Ultra-Short Munis, BOXX (STCG/LTCG/60-40/Loss Offset), and AAA CLOs with dual rate + credit stress tests." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f1726%27/%3E%3Cpath d=%27M16 42L28 30L36 37L49 20%27 stroke=%27%232dd4bf%27 stroke-width=%275%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%2749%27 cy=%2720%27 r=%274.5%27 fill=%27%2334d399%27/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-dark: #070d16;
+    --surface-dark: #0f1726;
+    --surface2-dark: #162238;
+    --surface3-dark: #20304d;
+    --text-dark: #f1f5f9;
+    --muted-dark: #94a3b8;
+    --border-dark: #263654;
+    --accent-dark: #2dd4bf;
+    --accent-ink-dark: #041d1b;
+    --green-dark: #34d399;
+    --blue-dark: #38bdf8;
+    --purple-dark: #a78bfa;
+    --amber-dark: #fbbf24;
+    --red-dark: #f87171;
+    --teal-dark: #2dd4bf;
+
+    --bg-light: #f6f9fc;
+    --surface-light: #ffffff;
+    --surface2-light: #eef3f8;
+    --surface3-light: #e2e8f0;
+    --text-light: #0f172a;
+    --muted-light: #475569;
+    --border-light: #cbd5e1;
+    --accent-light: #0d9488;
+    --accent-ink-light: #ffffff;
+    --green-light: #059669;
+    --blue-light: #0284c7;
+    --purple-light: #7c3aed;
+    --amber-light: #d97706;
+    --red-light: #dc2626;
+    --teal-light: #0d9488;
+
+    --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-2: var(--surface2-dark);
+    --surface-3: var(--surface3-dark); --text: var(--text-dark); --muted: var(--muted-dark);
+    --border: var(--border-dark); --accent: var(--accent-dark); --accent-ink: var(--accent-ink-dark);
+    --green: var(--green-dark); --blue: var(--blue-dark); --purple: var(--purple-dark);
+    --amber: var(--amber-dark); --red: var(--red-dark); --teal: var(--teal-dark);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --scrollbar-thumb: #364b6e;
+    --scrollbar-track: #0b1220;
+
+    accent-color: var(--accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface2-light), var(--surface2-dark));
+      --surface-3: light-dark(var(--surface3-light), var(--surface3-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+      --green: light-dark(var(--green-light), var(--green-dark));
+      --blue: light-dark(var(--blue-light), var(--blue-dark));
+      --purple: light-dark(var(--purple-light), var(--purple-dark));
+      --amber: light-dark(var(--amber-light), var(--amber-dark));
+      --red: light-dark(var(--red-light), var(--red-dark));
+      --teal: light-dark(var(--teal-light), var(--teal-dark));
+      --scrollbar-thumb: light-dark(#94a3b8, #364b6e);
+      --scrollbar-track: light-dark(#eef3f8, #0b1220);
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: var(--bg-light); --surface: var(--surface-light); --surface-2: var(--surface2-light);
+    --surface-3: var(--surface3-light); --text: var(--text-light); --muted: var(--muted-light);
+    --border: var(--border-light); --accent: var(--accent-light); --accent-ink: var(--accent-ink-light);
+    --green: var(--green-light); --blue: var(--blue-light); --purple: var(--purple-light);
+    --amber: var(--amber-light); --red: var(--red-light); --teal: var(--teal-light);
+  }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  @supports not (scrollbar-color: auto) {
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 5px; }
+    *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    min-height: 100dvh; padding: clamp(1rem, 2.2vw, 1.6rem);
+    -webkit-font-smoothing: antialiased;
+  }
+  .sr-only {
+    position: absolute; inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .container { max-inline-size: 1400px; margin-inline: auto; }
+
+  /* Header */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 1rem; flex-wrap: wrap; margin-block-end: 0.85rem;
+  }
+  .brand h1 {
+    font-size: clamp(1.38rem, 2.5vw, 1.8rem); font-weight: 760; letter-spacing: -0.025em;
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .brand-tag {
+    font-size: 0.67rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.2rem 0.55rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+  }
+  .brand p { color: var(--muted); font-size: 0.82rem; margin-block-start: 0.2rem; }
+  .topbar-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.44rem 0.8rem; border-radius: var(--radius-sm);
+    font-size: 0.79rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); text-decoration: none;
+    transition: background-color 0.14s, border-color 0.14s, opacity 0.14s;
+    min-block-size: 34px;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); color: var(--accent-ink); }
+  .btn.loading { opacity: 0.55; pointer-events: none; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.36rem 0.7rem; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .status-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--green); flex: none; }
+
+  /* IPS Mandate Strip */
+  .ips-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.55rem; margin-block-end: 0.85rem;
+  }
+  .ips-card {
+    text-align: left; font-family: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.65rem 0.85rem;
+    color: var(--text); transition: border-color 0.14s, background-color 0.14s;
+  }
+  .ips-card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .ips-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ips-card[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .ips-title { font-size: 0.81rem; font-weight: 700; display: flex; justify-content: space-between; gap: 0.4rem; align-items: center; }
+  .ips-limits { font-family: var(--font-mono); font-size: 0.69rem; color: var(--accent); }
+  .ips-desc { font-size: 0.72rem; color: var(--muted); margin-block-start: 0.2rem; }
+
+  /* Controls */
+  .mandate-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 0.9rem 1.05rem; margin-block-end: 0.9rem;
+    display: flex; flex-direction: column; gap: 0.7rem;
+  }
+  .row { display: flex; align-items: center; gap: 0.7rem 1.15rem; flex-wrap: wrap; }
+  .grp { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
+  .lab { font-size: 0.71rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.055em; white-space: nowrap; }
+  .ctrl-input, .ctrl-select {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.34rem 0.58rem; font-size: 0.79rem; font-family: inherit; min-block-size: 32px;
+  }
+  .ctrl-input.mono { font-family: var(--font-mono); font-weight: 600; }
+  .ctrl-input:focus-visible, .ctrl-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type="range"].ctrl-range { inline-size: 126px; accent-color: var(--accent); cursor: pointer; }
+  .mono-val { font-family: var(--font-mono); font-size: 0.83rem; font-weight: 700; color: var(--accent); min-inline-size: 44px; }
+  .chips { display: inline-flex; flex-wrap: wrap; gap: 0.26rem; }
+  .chip {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 0.21rem 0.58rem; font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.14s; min-block-size: 27px;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .chip.active, .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toggle-check { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; cursor: pointer; user-select: none; }
+  .toggle-check input { inline-size: 15px; block-size: 15px; cursor: pointer; }
+
+  .policy-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    padding-block-start: 0.52rem; border-block-start: 1px solid var(--border);
+    font-size: 0.73rem; color: var(--muted);
+  }
+  .policy-strip code { font-family: var(--font-mono); font-size: 0.71rem; background: var(--surface-2); color: var(--text); padding: 0.08rem 0.32rem; border-radius: 4px; }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.72rem; margin-block-end: 0.95rem;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 0.82rem 0.95rem; position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; block-size: 3px; background: var(--k-col, var(--accent)); }
+  .kpi h3 { font-size: 0.68rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: 0.055em; margin-block-end: 0.24rem; }
+  .kpi .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.2rem; font-weight: 760; color: var(--text); }
+  .kpi .s { font-size: 0.73rem; color: var(--muted); margin-block-start: 0.16rem; }
+
+  /* Tabs */
+  .tablist-wrap { border-block-end: 1px solid var(--border); margin-block-end: 0.9rem; }
+  .tablist { display: flex; gap: 0.25rem; overflow-x: auto; scroll-snap-type: inline proximity; scrollbar-width: none; }
+  .tablist::-webkit-scrollbar { display: none; }
+  [role="tab"] {
+    position: relative; flex: none; scroll-snap-align: start;
+    background: none; border: none; color: var(--muted);
+    padding: 0.62rem 1rem; font-size: 0.85rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; white-space: nowrap; transition: color 0.14s;
+  }
+  [role="tab"]:hover { color: var(--text); }
+  [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+  [role="tab"][aria-selected="true"] { color: var(--accent); }
+  [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0 0; border-block-end: 3px solid var(--accent); }
+
+  .panel-body {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 1.1rem 1.2rem; margin-block-end: 1.1rem;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-block-end: 0.8rem; }
+  .panel-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+  .panel-sub { font-size: 0.77rem; color: var(--muted); margin-block-start: 0.12rem; }
+
+  .risk-callout {
+    background: color-mix(in srgb, var(--amber) 10%, var(--surface-2));
+    border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--border));
+    border-radius: var(--radius-sm); padding: 0.52rem 0.78rem;
+    font-size: 0.75rem; color: var(--text); margin-block-end: 0.75rem;
+  }
+  .risk-callout strong { color: var(--amber); }
+
+  /* Canvas */
+  .canvas-stage { position: relative; inline-size: 100%; block-size: 420px; }
+  .canvas-stage canvas { display: block; inline-size: 100%; block-size: 100%; cursor: crosshair; }
+  .chart-tooltip {
+    position: absolute; pointer-events: none; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.62rem 0.78rem; font-size: 0.74rem; color: var(--text);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4); z-index: 20; max-inline-size: 315px;
+    opacity: 0; transition: opacity 0.1s ease;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .tt-head { font-weight: 700; font-size: 0.82rem; margin-block-end: 0.18rem; display: flex; justify-content: space-between; gap: 0.5rem; }
+  .tt-sub { font-size: 0.7rem; color: var(--muted); margin-block-end: 0.35rem; }
+  .tt-grid { display: grid; grid-template-columns: auto auto; gap: 0.14rem 0.85rem; font-family: var(--font-mono); font-size: 0.71rem; }
+  .tt-k { color: var(--muted); font-family: var(--font-sans); }
+  .tt-v { text-align: right; font-weight: 600; }
+  .tt-note { margin-block-start: 0.32rem; padding-block-start: 0.28rem; border-block-start: 1px solid var(--border); font-size: 0.69rem; color: var(--amber); }
+
+  .legend { display: flex; gap: 0.9rem; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); margin-block-start: 0.65rem; }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .legend-swatch { inline-size: 10px; block-size: 10px; border-radius: 50%; flex: none; }
+
+  /* Table */
+  .table-wrapper {
+    overflow: auto; max-inline-size: 100%; max-block-size: min(620px, 72vh);
+    border: 1px solid var(--border); border-radius: var(--radius-sm); container-type: inline-size;
+  }
+  .table-wrapper:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table.cash-table { inline-size: 100%; min-inline-size: 1180px; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; }
+  table.cash-table caption {
+    text-align: left; padding: 0.5rem 0.8rem; font-size: 0.73rem; color: var(--muted);
+    background: var(--surface-2); border-block-end: 1px solid var(--border);
+  }
+  table.cash-table thead { position: sticky; inset-block-start: 0; z-index: 3; }
+  table.cash-table thead th {
+    background: var(--surface-2); color: var(--muted); border-block-end: 2px solid var(--border);
+    font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.045em; font-weight: 700;
+    white-space: nowrap; text-align: left; padding: 0.58rem 0.68rem;
+  }
+  table.cash-table thead th:has(> button) { padding: 0; }
+  table.cash-table thead th > button {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.3rem;
+    inline-size: 100%; min-block-size: 36px; padding: 0.58rem 0.68rem;
+    background: none; border: none; color: inherit; font: inherit;
+    text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: left;
+  }
+  table.cash-table thead th > button:hover { background: var(--surface-3); color: var(--text); }
+  table.cash-table thead th > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  table.cash-table thead th.num, table.cash-table thead th.num > button { justify-content: flex-end; text-align: right; }
+  table.cash-table thead th:first-child { position: sticky; inset-inline-start: 0; z-index: 4; box-shadow: 2px 0 6px rgba(0,0,0,0.2); }
+  .sort-ico { font-size: 0.65rem; opacity: 0.35; transition: transform 0.14s, opacity 0.14s; }
+  th[aria-sort="ascending"] .sort-ico { opacity: 1; color: var(--accent); transform: rotate(180deg); }
+  th[aria-sort="descending"] .sort-ico { opacity: 1; color: var(--accent); }
+  table.cash-table tbody th, table.cash-table tbody td {
+    padding: 0.52rem 0.68rem; border-block-end: 1px solid var(--border);
+    vertical-align: middle; white-space: nowrap;
+  }
+  table.cash-table tbody th {
+    position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
+    text-align: left; font-weight: 600; box-shadow: 2px 0 6px rgba(0,0,0,0.18);
+  }
+  table.cash-table tbody tr:hover td, table.cash-table tbody tr:hover th { background: var(--surface-2); }
+  table.cash-table tbody tr:last-child td, table.cash-table tbody tr:last-child th { border-block-end: none; }
+  table.cash-table tbody td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+  .ticker-cell { display: flex; align-items: center; gap: 0.52rem; }
+  .ticker-badge {
+    inline-size: 40px; block-size: 26px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 750; color: #fff; flex: none;
+  }
+  .ticker-link { color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 700; font-size: 0.83rem; }
+  .ticker-link:hover { color: var(--accent); text-decoration: underline; }
+  .fund-sub { font-size: 0.68rem; color: var(--muted); max-inline-size: 195px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .badge { display: inline-flex; align-items: center; padding: 0.13rem 0.46rem; border-radius: 999px; font-size: 0.68rem; font-weight: 650; }
+  .tier-0 { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+  .tier-1 { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); }
+  .tier-2 { background: color-mix(in srgb, var(--purple) 16%, transparent); color: var(--purple); }
+  .tier-3 { background: color-mix(in srgb, var(--red) 20%, transparent); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); }
+  .tax-exempt { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+  .tax-partial { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .tax-mixed { background: color-mix(in srgb, var(--purple) 16%, transparent); color: var(--purple); }
+  .tax-taxable { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+
+  .val-green { font-weight: 700; color: var(--green); }
+  .val-accent { font-weight: 700; color: var(--accent); }
+  .val-muted { color: var(--muted); }
+  .val-warn { color: var(--amber); font-weight: 650; }
+  .val-danger { color: var(--red); font-weight: 700; }
+
+  /* 3-Tier Sleeve Builder */
+  .sleeve-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 920px) { .sleeve-layout { grid-template-columns: 1fr; } }
+  .sleeve-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 0.88rem 1rem; margin-block-end: 0.72rem;
+  }
+  .sleeve-card:last-child { margin-block-end: 0; }
+  .sleeve-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-block-end: 0.52rem; flex-wrap: wrap; }
+  .sleeve-name { font-weight: 700; font-size: 0.86rem; }
+  .sleeve-amt { font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; color: var(--accent); }
+  .sleeve-controls { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+  .sleeve-meta {
+    display: flex; gap: 0.85rem; flex-wrap: wrap; margin-block-start: 0.52rem;
+    padding-block-start: 0.44rem; border-block-start: 1px dashed var(--border);
+    font-size: 0.73rem; color: var(--muted); font-family: var(--font-mono);
+  }
+  .summary-box {
+    background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-radius: var(--radius-md); padding: 1rem 1.12rem;
+  }
+  .summary-box h4 { font-size: 0.89rem; font-weight: 750; margin-block-end: 0.68rem; display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .sum-section {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-block: 0.65rem 0.25rem;
+  }
+  .sum-kv { display: flex; justify-content: space-between; padding-block: 0.3rem; border-block-end: 1px dashed var(--border); font-size: 0.8rem; }
+  .sum-kv:last-of-type { border-block-end: none; }
+  .sum-kv span:last-child { font-family: var(--font-mono); font-weight: 700; }
+  .weight-warn {
+    margin-block-end: 0.65rem; padding: 0.42rem 0.62rem; border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber);
+    font-size: 0.75rem; font-weight: 600; display: none;
+  }
+
+  /* Compare & State Grid */
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 0.75rem; margin-block-start: 0.8rem; }
+  .compare-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 0.95rem; }
+  .compare-card.winner { border-color: var(--green); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 40%, transparent); }
+  .compare-card h4 { font-size: 0.86rem; font-weight: 700; display: flex; justify-content: space-between; margin-block-end: 0.45rem; }
+  .compare-kv { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.77rem; padding-block: 0.22rem; border-block-end: 1px dashed var(--border); }
+  .compare-kv:last-child { border-block-end: none; }
+  .compare-kv span:last-child { font-family: var(--font-mono); font-weight: 650; text-align: right; }
+
+  .tey-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 0.75rem; margin-block-start: 0.75rem; }
+  .tey-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0.85rem 0.95rem; }
+  .tey-head { display: flex; justify-content: space-between; padding-block-end: 0.4rem; margin-block-end: 0.5rem; border-block-end: 1px solid var(--border); font-weight: 700; font-size: 0.85rem; }
+  .tey-row { display: flex; justify-content: space-between; padding-block: 0.3rem; font-size: 0.79rem; border-block-end: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+  .tey-row:last-child { border-block-end: none; }
+
+  .footer {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 0.95rem 1.1rem; font-size: 0.74rem; color: var(--muted);
+    display: flex; flex-direction: column; gap: 0.32rem;
+  }
+  .footer strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <h1>TaxYield <span style="color:var(--accent)">Cash</span> <span class="brand-tag">Dual-Risk Liquidity Desk</span></h1>
+      <p>Separates <strong>interest-rate duration</strong> from <strong>credit spread duration</strong> &amp; <strong>risk-off stress drawdowns</strong> — so floating credit never masquerades as T-bill cash.</p>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" class="btn">← Full Curve Desk</a>
+      <button type="button" class="btn" id="shareBtn" title="Copy a shareable link with your current balance, tax rates, IPS mandate, and sleeves">Share Link</button>
+      <span class="status-pill"><span class="status-dot"></span><span id="statusText">Loading…</span></span>
+      <button type="button" class="btn" id="themeBtn">Light mode</button>
+      <button type="button" class="btn" id="refreshBtn">Refresh marks</button>
+      <button type="button" class="btn btn-primary" id="exportBtn">Export CSV</button>
+    </div>
+  </header>
+
+  <!-- IPS Mandate Selector -->
+  <section class="ips-grid" aria-label="Cash Investment Policy Mandates">
+    <button type="button" class="ips-card" data-ips="strict" aria-pressed="false">
+      <div class="ips-title"><span>1. Strict Operating (2a-7 Style)</span><span class="ips-limits">≤128d · ≤0.5% stress</span></div>
+      <div class="ips-desc">Pure U.S. Treasury Bills &amp; UST Floaters only. Zero credit-spread duration.</div>
+    </button>
+    <button type="button" class="ips-card" data-ips="reserve" aria-pressed="false">
+      <div class="ips-title"><span>2. Tax-Aware Gov &amp; Muni Reserve</span><span class="ips-limits">≤1.0y · ≤2.0% stress</span></div>
+      <div class="ips-desc">T-Bills + Ultra-Short Munis (0% Fed) + BOXX + Agency. No corporate credit.</div>
+    </button>
+    <button type="button" class="ips-card" data-ips="enhanced" aria-pressed="true">
+      <div class="ips-title"><span>3. Enhanced Cash (+ IG / AAA CLO)</span><span class="ips-limits">≤1.0y · ≤4.5% stress</span></div>
+      <div class="ips-desc">Adds IG ultra-short credit &amp; AAA CLOs (spread dur exposed). Excludes mezz CLOs.</div>
+    </button>
+    <button type="button" class="ips-card" data-ips="unconstrained" aria-pressed="false">
+      <div class="ips-title"><span>4. Unconstrained (≤2y + Mezz)</span><span class="ips-limits">≤2.0y · ≤15% stress</span></div>
+      <div class="ips-desc">Unlocks 2y Treasuries/Munis &amp; flags B-BBB CLOs (JBBB) as Non-Cash risk.</div>
+    </button>
+  </section>
+
+  <!-- Cash Mandate & Tax Bar -->
+  <section class="mandate-bar" aria-label="Cash balance, risk caps, and tax parameters">
+    <div class="row">
+      <div class="grp">
+        <label class="lab" for="cashBalance">Cash ($):</label>
+        <input type="number" id="cashBalance" class="ctrl-input mono" value="500000" min="1000" step="25000" style="inline-size:126px">
+        <div class="chips">
+          <button type="button" class="chip bal-preset" data-bal="100000">$100k</button>
+          <button type="button" class="chip bal-preset active" data-bal="500000">$500k</button>
+          <button type="button" class="chip bal-preset" data-bal="1000000">$1M</button>
+          <button type="button" class="chip bal-preset" data-bal="5000000">$5M</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <label class="lab" for="sweepRate">Bank Sweep:</label>
+        <input type="number" id="sweepRate" class="ctrl-input mono" value="0.45" min="0" max="10" step="0.05" style="inline-size:70px">
+        <div class="chips">
+          <button type="button" class="chip sweep-preset" data-sw="0.05">0.05%</button>
+          <button type="button" class="chip sweep-preset active" data-sw="0.45">0.45%</button>
+          <button type="button" class="chip sweep-preset" data-sw="3.50">3.50% HYSA</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <label class="lab" for="maxRateDur">Rate Dur Cap:</label>
+        <select id="maxRateDur" class="ctrl-select">
+          <option value="0.35">≤ 128d (0.35y)</option>
+          <option value="0.55">≤ 6m (0.55y)</option>
+          <option value="1.00" selected>≤ 1.0y</option>
+          <option value="2.05">≤ 2.0y</option>
+        </select>
+      </div>
+
+      <div class="grp">
+        <label class="lab" for="maxStress">Max Credit Stress:</label>
+        <select id="maxStress" class="ctrl-select">
+          <option value="0.5">≤ 0.5% (True Cash)</option>
+          <option value="2.0">≤ 2.0% (Reserve)</option>
+          <option value="4.5" selected>≤ 4.5% (Enhanced)</option>
+          <option value="15.0">≤ 15% (Incl. Mezz)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="grp">
+        <label class="lab" for="fedBracket">Fed:</label>
+        <select id="fedBracket" class="ctrl-select">
+          <option value="22">22%</option>
+          <option value="24">24%</option>
+          <option value="32">32%</option>
+          <option value="35">35%</option>
+          <option value="37" selected>37% (Top)</option>
+        </select>
+        <label class="toggle-check"><input type="checkbox" id="niitToggle"> +3.8% NIIT</label>
+      </div>
+
+      <div class="grp">
+        <label class="lab" for="stateRate">State:</label>
+        <input type="range" id="stateRate" class="ctrl-range" min="0" max="14.8" step="0.1" value="9.3">
+        <span class="mono-val" id="stateVal">9.3%</span>
+        <div class="chips">
+          <button type="button" class="chip st-preset" data-r="0">0% TX/FL</button>
+          <button type="button" class="chip st-preset" data-r="5.0">5% IL</button>
+          <button type="button" class="chip st-preset" data-r="6.85">6.85% NY</button>
+          <button type="button" class="chip st-preset active" data-r="9.3">9.3% CA</button>
+          <button type="button" class="chip st-preset" data-r="13.3">13.3% CA+</button>
+          <button type="button" class="chip st-preset" data-r="14.8">14.8% NYC</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <label class="lab" for="boxxMode">BOXX tax:</label>
+        <select id="boxxMode" class="ctrl-select">
+          <option value="stcg" selected>STCG (≤1y · Ord + State)</option>
+          <option value="ltcg">LTCG (&gt;1y · 15/20% + State)</option>
+          <option value="s1256">60/40 (§1256 · Stress)</option>
+          <option value="offset">Cap-Loss Offset (0%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="policy-strip">
+      <span id="feedNote">Loading dual-risk cash universe…</span>
+      <span id="policySummary" style="font-family:var(--font-mono)"></span>
+    </div>
+  </section>
+
+  <!-- KPI Row -->
+  <section class="kpi-grid" id="kpis" aria-label="Dual-risk cash highlights"></section>
+
+  <!-- Tabs -->
+  <div class="tablist-wrap">
+    <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Cash risk views">
+      <button type="button" role="tab" id="tab-frontier" aria-selected="true" focusgroupstart data-panel="panel-frontier">True Risk Frontier</button>
+      <button type="button" role="tab" id="tab-matrix" aria-selected="false" data-panel="panel-matrix">Dual-Risk Matrix &amp; Payback</button>
+      <button type="button" role="tab" id="tab-sleeves" aria-selected="false" data-panel="panel-sleeves">IPS 3-Tier Sleeve Builder</button>
+      <button type="button" role="tab" id="tab-compare" aria-selected="false" data-panel="panel-compare">Head-to-Head &amp; State TEY</button>
+    </div>
+  </div>
+
+  <!-- Tab 1: True Risk Frontier -->
+  <div role="tabpanel" id="panel-frontier" aria-labelledby="tab-frontier">
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">After-Tax Yield vs True Cash Risk</div>
+          <div class="panel-sub" id="frontierSub">Plots credit/liquidity stress drawdown on the X-axis so floating-rate credit (CLOs, corporate FRNs) cannot hide behind 0.1y rate duration</div>
+        </div>
+        <div class="grp">
+          <div class="chips" role="group" aria-label="Risk X-axis lens">
+            <button type="button" class="chip x-btn active" data-x="stressDrawdownPct" aria-pressed="true">X: Credit Stress (%)</button>
+            <button type="button" class="chip x-btn" data-x="worstStressPct" aria-pressed="false">X: Worst-Case Loss (%)</button>
+            <button type="button" class="chip x-btn" data-x="spreadDuration" aria-pressed="false">X: Spread Dur (y)</button>
+            <button type="button" class="chip x-btn" data-x="duration" aria-pressed="false">X: Rate Dur (d)</button>
+          </div>
+          <div class="chips" role="group" aria-label="Yield Y-axis metric">
+            <button type="button" class="chip y-btn active" data-y="afterTax" aria-pressed="true">After-Tax</button>
+            <button type="button" class="chip y-btn" data-y="tey" aria-pressed="false">TEY</button>
+          </div>
+        </div>
+      </div>
+      <div class="risk-callout" id="xCallout">
+        <strong>Why Credit Stress matters:</strong> Floating-rate credit ETFs (<code>JAAA</code>, <code>FLOT</code>, <code>JBBB</code>) reset coupons quarterly so their <em>rate duration</em> is ~0.01–0.10y, but their <em>spread duration</em> is 1.9–3.8y — meaning they still suffer real mark-to-market drawdowns when credit widens in a risk-off crunch.
+      </div>
+      <div class="canvas-stage" id="frontierStage">
+        <canvas id="frontierCanvas" aria-label="Scatter plot comparing cash after-tax yield against true liquidity and credit risk"></canvas>
+        <div class="chart-tooltip" id="frontierTooltip" role="tooltip"></div>
+      </div>
+      <div class="legend" id="frontierLegend"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Dual-Risk Matrix -->
+  <div role="tabpanel" id="panel-matrix" aria-labelledby="tab-matrix" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Dual-Risk Cash Matrix (Rate Shock vs Credit Crunch + Stress Payback)</div>
+          <div class="panel-sub">Stress Payback = months of extra after-tax yield over SGOV needed to earn back 1 credit-stress drawdown if forced to sell in a crunch</div>
+        </div>
+        <input type="search" id="searchInput" class="ctrl-input" placeholder="Search ticker / rating…" aria-label="Search cash vehicles" style="inline-size:190px">
+      </div>
+      <div role="status" class="sr-only" id="sortStatus"></div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cash-table-cap">
+        <table class="cash-table" id="cashTable">
+          <caption id="cash-table-cap">Eligible cash vehicles with dual rate and credit stress metrics</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-key="ticker" data-type="string"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Vehicle <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" data-key="cashTier" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Tier / Credit <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="afterTax" data-type="number" aria-sort="descending"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">After-Tax <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="tey" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">TEY <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="annualAfterTax" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Net $/yr <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="upliftDollars" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">+$ vs Sweep <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="duration" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Rate Dur <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="spreadDuration" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Spread Dur <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="rateShockDollars" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">+150bp Hike <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="creditStressDollars" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Credit Stress <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" class="num" data-key="paybackMonths" data-type="number"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Payback vs SGOV <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+              <th scope="col" data-key="taxLabel" data-type="string"><button type="button" commandfor="cashTable" command="--sort" aria-description="Sortable">Tax Profile <span class="sort-ico" aria-hidden="true">▼</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="cashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: IPS 3-Tier Sleeve Builder -->
+  <div role="tabpanel" id="panel-sleeves" aria-labelledby="tab-sleeves" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">IPS 3-Tier Liquidity Sleeve Builder</div>
+          <div class="panel-sub">Stress-tests your blended cash allocation under BOTH a +150 bps Fed hike AND a 2020-style credit/liquidity crunch</div>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" id="presetStrictBtn">2a-7 All-Treasury</button>
+          <button type="button" class="chip" id="presetTaxResBtn">Tax-Aware Gov + Muni</button>
+          <button type="button" class="chip" id="presetEnhBtn">Enhanced (+ AAA CLO)</button>
+        </div>
+      </div>
+
+      <div class="sleeve-layout">
+        <div>
+          <div class="sleeve-card">
+            <div class="sleeve-top">
+              <span class="sleeve-name">1. Operating Cash (T+1 · Zero Credit Risk Target)</span>
+              <span class="sleeve-amt" id="s1Amt">$200,000 (40%)</span>
+            </div>
+            <div class="sleeve-controls">
+              <select id="s1Ticker" class="ctrl-select" aria-label="Operating cash vehicle"></select>
+              <input type="range" id="s1Weight" class="ctrl-range" min="0" max="100" step="5" value="40">
+              <span class="mono-val" id="s1Pct">40%</span>
+            </div>
+            <div class="sleeve-meta" id="s1Meta"></div>
+          </div>
+
+          <div class="sleeve-card">
+            <div class="sleeve-top">
+              <span class="sleeve-name">2. Core Reserve (3–9 Month Liquidity)</span>
+              <span class="sleeve-amt" id="s2Amt">$175,000 (35%)</span>
+            </div>
+            <div class="sleeve-controls">
+              <select id="s2Ticker" class="ctrl-select" aria-label="Core reserve vehicle"></select>
+              <input type="range" id="s2Weight" class="ctrl-range" min="0" max="100" step="5" value="35">
+              <span class="mono-val" id="s2Pct">35%</span>
+            </div>
+            <div class="sleeve-meta" id="s2Meta"></div>
+          </div>
+
+          <div class="sleeve-card">
+            <div class="sleeve-top">
+              <span class="sleeve-name">3. Strategic / Enhanced Sleeve (6–12m+)</span>
+              <span class="sleeve-amt" id="s3Amt">$125,000 (25%)</span>
+            </div>
+            <div class="sleeve-controls">
+              <select id="s3Ticker" class="ctrl-select" aria-label="Strategic cash vehicle"></select>
+              <input type="range" id="s3Weight" class="ctrl-range" min="0" max="100" step="5" value="25">
+              <span class="mono-val" id="s3Pct">25%</span>
+            </div>
+            <div class="sleeve-meta" id="s3Meta"></div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <h4>
+            <span>Blended Cash Portfolio</span>
+            <span style="display:flex;gap:0.35rem;align-items:center">
+              <span id="ipsStatusBadge" class="badge tax-exempt">IPS PASS</span>
+              <span id="weightBadge" class="badge tax-exempt">100%</span>
+            </span>
+          </h4>
+          <div class="weight-warn" id="weightWarn">Sleeve weights total <span id="weightSumTxt">100%</span> — adjust to 100%.</div>
+          <div id="sleeveSummary"></div>
+          <div style="margin-block-start:0.85rem;display:flex;gap:0.5rem">
+            <button type="button" class="btn btn-primary" id="copyMemoBtn" style="flex:1;justify-content:center">Copy Client Proposal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Head-to-Head & State TEY -->
+  <div role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Dual-Risk Head-to-Head Comparator</div>
+          <div class="panel-sub">Compare yield pickup against BOTH rate shock and credit-crunch drawdown (e.g. SGOV vs JAAA, SGOV vs BOXX, MEAR vs JBBB)</div>
+        </div>
+        <div class="grp">
+          <label class="lab" for="cmpA">A:</label>
+          <select id="cmpA" class="ctrl-select"></select>
+          <span style="color:var(--muted);font-weight:700">vs</span>
+          <label class="lab" for="cmpB">B:</label>
+          <select id="cmpB" class="ctrl-select"></select>
+        </div>
+      </div>
+      <div class="compare-grid" id="compareGrid"></div>
+
+      <div class="panel-head" style="margin-block-start:1.25rem;padding-block-start:0.9rem;border-block-start:1px solid var(--border)">
+        <div>
+          <div class="panel-title">Multi-State Tax-Equivalent Yield (TEY) — Core Cash Vehicles</div>
+          <div class="panel-sub" id="teySub">Comparing T-Bills, Floating Treasuries, Ultra-Short Munis, and BOXX across state brackets</div>
+        </div>
+      </div>
+      <div class="tey-grid" id="teyGrid"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Dual-Risk Methodology.</strong> Interest-rate duration only captures parallel shifts in Treasury yields (<code>+150 bps Hike = −Balance × RateDur × 1.5%</code>). Credit/liquidity stress estimates historical peak-to-trough principal drawdowns in a 2020-style risk-off widening using each fund's <code>spreadDuration</code> and credit tier (UST 0.05–0.35%, Ultra-Short Muni 1.1–2.2%, IG Ultra-Short/AAA CLO 1.6–4.5%, Mezz B-BBB CLO ~10.5%). <strong>Payback vs SGOV</strong> = months of incremental after-tax yield over SGOV required to recoup one stress drawdown. <strong>BOXX</strong> carries low spread duration (~0.17y) plus tax/regulatory recharacterization risk (modeled across STCG, LTCG, 60/40 §1256, or 0% Cap-Loss Offset).</p>
+    <p><strong>Disclaimer.</strong> Institutional research &amp; liquidity-planning software; stress drawdowns are heuristic estimates, not guarantees or VaR caps. Not investment or tax advice.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const LOCAL_PORTS = [8776, 8775, 8770];
+  let API_BASE = null;
+  const PX = {};
+  const FALLBACK_CASH_BOOK = {"updatedAt":"2026-12-08T12:12:41Z","funds":[{"ticker":"SGOV","name":"iShares 0-3 Month Treasury Bond ETF","issuer":"iShares","category":"treasury","statedYield":3.62,"duration":0.09,"expenseRatio":0.09,"aum":"121.5B","stateTax":"Exempt","exemptPct":0.96,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/314116","price":100.47,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.05,"creditQuality":"US Treasury","cashTier":0},{"ticker":"VBIL","name":"Vanguard 0-3 Month Treasury Bill ETF","issuer":"Vanguard","category":"treasury","statedYield":3.5,"duration":0.09,"expenseRatio":0.06,"aum":"15.4B","stateTax":"Exempt","exemptPct":0.99,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://investor.vanguard.com/investment-products/etfs/profile/vbil","price":75.59,"priceAsOf":"2026-12-08","spreadDuration":0.0,"stressDrawdownPct":0.05,"creditQuality":"US Treasury","cashTier":0,"yieldField":"yield"},{"ticker":"TBIL","name":"F/m US Treasury 3 Month Bill ETF","issuer":"F/m Investments","category":"treasury","statedYield":4.0,"duration":0.23,"expenseRatio":0.15,"aum":"7.5B","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ustreasuryetf.com/etf/tbil/","price":49.88,"priceAsOf":"2026-12-08","spreadDuration":0.0,"stressDrawdownPct":0.08,"creditQuality":"US Treasury","cashTier":0,"yieldField":"yield"},{"ticker":"BILS","name":"SPDR Bloomberg 3-12 Month T-Bill ETF","issuer":"State Street","category":"treasury","statedYield":3.68,"duration":0.55,"expenseRatio":0.135,"aum":"4.0B","stateTax":"Exempt","exemptPct":0.99,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-3-12-month-t-bill-etf-bils","price":99.1,"priceAsOf":"2026-12-08","spreadDuration":0.0,"stressDrawdownPct":0.15,"creditQuality":"US Treasury","cashTier":0,"yieldField":"yield"},{"ticker":"JMST","name":"JPMorgan Ultra-Short Municipal Income ETF","issuer":"JPMorgan","category":"muni","statedYield":2.55,"duration":0.7,"expenseRatio":0.18,"aum":"8.6B","stateTax":"Taxable","exemptPct":0.0,"fedExemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://am.jpmorgan.com/us/en/asset-management/adv/products/jpmorgan-ultra-short-municipal-income-etf-etf-shares-46641q654","price":50.79,"priceAsOf":"2026-12-08","taxNote":"National ultra-short municipal bonds: 100% federal tax-exempt (incl. NIIT); modeled conservatively at 0% state-exempt for national diversification.","spreadDuration":0.75,"stressDrawdownPct":1.1,"creditQuality":"AA/AAA Muni","cashTier":1,"yieldField":"yield"},{"ticker":"MEAR","name":"iShares Short Maturity Municipal Bond Active ETF","issuer":"iShares","category":"muni","statedYield":2.79,"duration":0.85,"expenseRatio":0.26,"aum":"1.5B","stateTax":"Taxable","exemptPct":0.0,"fedExemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/271546","price":49.87,"priceAsOf":"2026-12-08","taxNote":"Active ultra-short national municipal bond cash sleeve: 100% federal tax-exempt (incl. NIIT); modeled conservatively at 0% state-exempt.","spreadDuration":0.9,"stressDrawdownPct":1.35,"creditQuality":"AA/A Muni","cashTier":1,"yieldField":"yield"},{"ticker":"SUB","name":"iShares Short-Term National Muni Bond ETF","issuer":"iShares","category":"muni","statedYield":2.58,"duration":1.85,"expenseRatio":0.07,"aum":"13.2B","stateTax":"Taxable","exemptPct":0.0,"fedExemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/239772","price":105.55,"priceAsOf":"2026-12-08","taxNote":"Short-term national municipal bond ETF (0.07% ER): 100% federal tax-exempt (incl. NIIT); modeled conservatively at 0% state-exempt.","spreadDuration":1.85,"stressDrawdownPct":2.2,"creditQuality":"AA/AAA Muni","cashTier":1,"yieldField":"yield"},{"ticker":"PULS","name":"PGIM Ultra Short Bond ETF","issuer":"PGIM","category":"corporate","statedYield":4.73,"duration":0.4,"expenseRatio":0.15,"aum":"20.0B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.pgim.com/investments/etfs/pgim-ultra-short-bond-etf","price":49.48,"priceAsOf":"2026-12-08","spreadDuration":1.15,"stressDrawdownPct":2.4,"creditQuality":"A-/BBB+ IG","cashTier":2,"yieldField":"yield"},{"ticker":"BIL","name":"SPDR Bloomberg 1-3 Month T-Bill ETF","issuer":"State Street","category":"treasury","statedYield":3.66,"duration":0.13,"expenseRatio":0.135,"aum":"51.9B","stateTax":"Exempt","exemptPct":0.97,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-1-3-month-t-bill-etf-bil","price":91.45,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.05,"creditQuality":"US Treasury","cashTier":0},{"ticker":"SHV","name":"iShares Short Treasury Bond ETF","issuer":"iShares","category":"treasury","statedYield":3.64,"duration":0.27,"expenseRatio":0.15,"aum":"20.9B","stateTax":"Exempt","exemptPct":0.97,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/239466","price":110.08,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.1,"creditQuality":"US Treasury","cashTier":0},{"ticker":"GBIL","name":"Goldman Sachs Access Treasury 0-1 Year ETF","issuer":"Goldman Sachs","category":"treasury","statedYield":3.57,"duration":0.3,"expenseRatio":0.12,"aum":"7.7B","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://am.gs.com/en-us/advisors/funds/detail/PV103737/381430529/goldman-sachs-access-treasury-0-1-year-etf","price":99.9,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.1,"creditQuality":"US Treasury","cashTier":0},{"ticker":"FTSD","name":"Franklin Short Duration U.S. Government ETF","issuer":"Franklin Templeton","category":"treasury","statedYield":4.35,"duration":0.65,"expenseRatio":0.25,"aum":"395M","stateTax":"Partial","exemptPct":0.55,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.franklintempleton.com/investments/options/exchange-traded-funds/products/17777/SINGLCLASS/franklin-short-duration-u-s-government-etf/FTSD","price":89.12,"priceAsOf":"2026-12-08","taxNote":"Holds U.S. Treasuries plus agency MBS (GNMA/FNMA); only direct U.S. government obligations qualify for state exemption.","yieldField":"yield","spreadDuration":0.55,"stressDrawdownPct":0.7,"creditQuality":"UST/Agency","cashTier":1},{"ticker":"USFR","name":"WisdomTree Floating Rate Treasury Fund","issuer":"WisdomTree","category":"float","statedYield":3.73,"duration":0.02,"expenseRatio":0.15,"aum":"22.4B","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.wisdomtree.com/investments/etfs/fixed-income/usfr","price":50.44,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.15,"creditQuality":"US UST FRN","cashTier":0},{"ticker":"TFLO","name":"iShares Treasury Floating Rate Bond ETF","issuer":"iShares","category":"float","statedYield":3.73,"duration":0.01,"expenseRatio":0.15,"aum":"7.8B","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/260652","price":50.55,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.15,"creditQuality":"US UST FRN","cashTier":0},{"ticker":"FLRN","name":"SPDR Bloomberg IG Floating Rate ETF","issuer":"State Street","category":"float","statedYield":4.24,"duration":0.01,"expenseRatio":0.15,"aum":"3.5B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-investment-grade-floating-rate-etf-flrn","price":30.71,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":1.95,"stressDrawdownPct":4.5,"creditQuality":"IG Corp Float","cashTier":2},{"ticker":"FLOT","name":"iShares Floating Rate Bond ETF","issuer":"iShares","category":"float","statedYield":4.24,"duration":0.01,"expenseRatio":0.15,"aum":"11.8B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/239534","price":50.85,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":1.85,"stressDrawdownPct":4.2,"creditQuality":"IG Corp Float","cashTier":2},{"ticker":"BOXX","name":"Alpha Architect 1-3 Month Box ETF","issuer":"Alpha Architect","category":"box","statedYield":4.13,"duration":0.17,"expenseRatio":0.19,"aum":"14.8B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"nav-90d-ann","yieldField":"priceReturn90dAnn","source":"https://funds.alphaarchitect.com/boxetf/","price":119.33,"priceAsOf":"2026-12-08","taxNote":"SPX box-spread ETF (0 dividends; 90d annualized NAV accrual). Taxed on sale as STCG (\u22641y), LTCG (>1y), 60/40 (\u00a71256 stress), or 0% against capital-loss carryforwards.","spreadDuration":0.17,"stressDrawdownPct":0.35,"creditQuality":"OCC Box*","cashTier":1},{"ticker":"JAAA","name":"Janus Henderson AAA CLO ETF","issuer":"Janus Henderson","category":"clo","statedYield":5.23,"duration":0.1,"expenseRatio":0.2,"aum":"33.1B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.janushenderson.com/en-us/advisor/product/jaaa-aaa-clo-etf/","price":50.53,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":2.4,"stressDrawdownPct":2.6,"creditQuality":"AAA CLO","cashTier":2},{"ticker":"CLOA","name":"iShares AAA CLO Active ETF","issuer":"iShares","category":"clo","statedYield":4.72,"duration":0.1,"expenseRatio":0.2,"aum":"3.0B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/329206","price":51.82,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":2.6,"stressDrawdownPct":2.9,"creditQuality":"AAA CLO","cashTier":2},{"ticker":"JBBB","name":"Janus Henderson B-BBB CLO ETF","issuer":"Janus Henderson","category":"clo","statedYield":6.79,"duration":0.1,"expenseRatio":0.47,"aum":"1.4B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.janushenderson.com/en-us/advisor/product/jbbb-b-bbb-clo-etf/","price":46.68,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":3.8,"stressDrawdownPct":10.5,"creditQuality":"B-BBB CLO (!)","cashTier":3},{"ticker":"MINT","name":"PIMCO Enhanced Short Maturity Active ETF","issuer":"PIMCO","category":"corporate","statedYield":4.06,"duration":0.24,"expenseRatio":0.36,"aum":"18.6B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.pimco.com/us/en/investments/etf/pimco-enhanced-short-maturity-active-exchange-traded-fund","price":100.43,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.9,"stressDrawdownPct":2.25,"creditQuality":"A/BBB IG","cashTier":2},{"ticker":"GSY","name":"Invesco Ultra Short Duration ETF","issuer":"Invesco","category":"corporate","statedYield":4.22,"duration":0.35,"expenseRatio":0.22,"aum":"4.2B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.invesco.com/us/financial-products/etfs/product-detail?ticker=GSY","price":50.01,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":1.05,"stressDrawdownPct":2.6,"creditQuality":"BBB+/A- IG","cashTier":2},{"ticker":"ICSH","name":"iShares Ultra Short Duration Bond Active ETF","issuer":"iShares","category":"corporate","statedYield":4.11,"duration":0.38,"expenseRatio":0.08,"aum":"9.0B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/258806","price":50.3,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.75,"stressDrawdownPct":1.6,"creditQuality":"A/BBB+ IG","cashTier":2},{"ticker":"JPST","name":"JPMorgan Ultra-Short Income ETF","issuer":"JPMorgan","category":"corporate","statedYield":4.13,"duration":0.48,"expenseRatio":0.18,"aum":"42.0B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://am.jpmorgan.com/us/en/asset-management/adv/products/jpmorgan-ultra-short-income-etf-etf-shares-46641q837","price":50.24,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.95,"stressDrawdownPct":2.1,"creditQuality":"A/BBB IG","cashTier":2},{"ticker":"VUSB","name":"Vanguard Ultra-Short Bond ETF","issuer":"Vanguard","category":"corporate","statedYield":4.27,"duration":0.5,"expenseRatio":0.1,"aum":"10.2B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://investor.vanguard.com/investment-products/etfs/profile/vusb","price":49.38,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.85,"stressDrawdownPct":1.75,"creditQuality":"A/BBB+ IG","cashTier":2},{"ticker":"NEAR","name":"iShares Short Duration Bond Active ETF","issuer":"iShares","category":"corporate","statedYield":4.52,"duration":0.52,"expenseRatio":0.25,"aum":"5.3B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ishares.com/us/products/258800","price":49.77,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":1.25,"stressDrawdownPct":2.8,"creditQuality":"A-/BBB IG","cashTier":2},{"ticker":"FTSM","name":"First Trust Enhanced Short Maturity ETF","issuer":"First Trust","category":"corporate","statedYield":4.12,"duration":0.55,"expenseRatio":0.29,"aum":"6.8B","stateTax":"Taxable","exemptPct":0.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=FTSM","price":59.575,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":1.1,"stressDrawdownPct":2.5,"creditQuality":"A/BBB IG","cashTier":2},{"ticker":"XONE","name":"BondBloxx Bloomberg 1-Year Target Duration UST ETF","issuer":"BondBloxx","category":"treasury","statedYield":3.94,"duration":0.95,"expenseRatio":0.03,"aum":"826M","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://bondbloxxetf.com/bondbloxx-bloomberg-one-year-target-duration-us-treasury-etf/","price":49.08,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.2,"creditQuality":"US Treasury","cashTier":0},{"ticker":"SCHO","name":"Schwab Short-Term U.S. Treasury ETF","issuer":"Schwab","category":"treasury","statedYield":3.82,"duration":1.9,"expenseRatio":0.03,"aum":"15.1B","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://www.schwabassetmanagement.com/products/scho","price":23.87,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.3,"creditQuality":"US Treasury","cashTier":1},{"ticker":"XTWO","name":"BondBloxx Bloomberg 2-Year Target Duration UST ETF","issuer":"BondBloxx","category":"treasury","statedYield":3.93,"duration":2.0,"expenseRatio":0.05,"aum":"247M","stateTax":"Exempt","exemptPct":1.0,"asOf":"2026-12-08","yieldSource":"yahoo","source":"https://bondbloxxetf.com/bondbloxx-bloomberg-two-year-target-duration-us-treasury-etf/","price":48.36,"priceAsOf":"2026-12-08","yieldField":"yield","spreadDuration":0.0,"stressDrawdownPct":0.35,"creditQuality":"US Treasury","cashTier":1}]};
+
+  const IPS_MANDATES = {
+    strict:        { maxRateDur: 0.35, maxStress: 0.5,  allowMezz: false, label: "Strict Operating (2a-7)" },
+    reserve:       { maxRateDur: 1.00, maxStress: 2.0,  allowMezz: false, label: "Tax-Aware Gov & Muni" },
+    enhanced:      { maxRateDur: 1.00, maxStress: 4.5,  allowMezz: false, label: "Enhanced Cash (+ IG/AAA)" },
+    unconstrained: { maxRateDur: 2.05, maxStress: 15.0, allowMezz: true,  label: "Unconstrained (≤2y + Mezz)" },
+  };
+
+  const TIER_META = {
+    0: { label: "T0 Sovereign Cash", short: "T0 Sovereign", dark: "#34d399", light: "#059669", grad: "linear-gradient(135deg,#10b981,#047857)", cls: "tier-0" },
+    1: { label: "T1 Tax/Gov Reserve", short: "T1 Reserve",   dark: "#2dd4bf", light: "#0d9488", grad: "linear-gradient(135deg,#14b8a6,#0f766e)", cls: "tier-1" },
+    2: { label: "T2 Enhanced IG/AAA", short: "T2 Credit",    dark: "#a78bfa", light: "#7c3aed", grad: "linear-gradient(135deg,#8b5cf6,#6d28d9)", cls: "tier-2" },
+    3: { label: "T3 NON-CASH MEZZ",   short: "NOT CASH (!)", dark: "#f87171", light: "#dc2626", grad: "linear-gradient(135deg,#ef4444,#b91c1c)", cls: "tier-3" },
+  };
+
+  const STATE_BRACKETS = [
+    { name: "FL / TX / NV", rate: 0.0 },
+    { name: "IL / MA / PA", rate: 5.0 },
+    { name: "New York", rate: 6.85 },
+    { name: "CA Mid", rate: 9.3 },
+    { name: "CA Top", rate: 13.3 },
+    { name: "NYC Top", rate: 14.8 },
+  ];
+
+  const state = {
+    ips: "enhanced",
+    balance: 500000,
+    sweepRate: 0.45,
+    maxRateDur: 1.00,
+    maxStress: 4.5,
+    fedRate: 37.0,
+    niit: false,
+    stateRate: 9.3,
+    boxxMode: "stcg",
+    search: "",
+    activeTab: "panel-frontier",
+    frontierX: "stressDrawdownPct", // stressDrawdownPct | worstStressPct | spreadDuration | duration
+    frontierY: "afterTax",
+    sortKey: "afterTax",
+    sortType: "number",
+    sortDir: "descending",
+    cmpA: "SGOV",
+    cmpB: "JAAA",
+    sleeves: [
+      { ticker: "SGOV", weight: 40 },
+      { ticker: "MEAR", weight: 35 },
+      { ticker: "JAAA", weight: 25 },
+    ],
+    theme: "dark",
+  };
+
+  let allCashFunds = [];
+  let visibleFunds = [];
+  let hitTargets = [];
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+  const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  const fmtMoney = (n, signed = false) => {
+    const abs = Math.round(Math.abs(n)).toLocaleString();
+    if (signed) return `${n >= 0 ? "+" : "-"}$${abs}`;
+    return `${n < 0 ? "-" : ""}$${abs}`;
+  };
+  const fmtDur = y => y <= 0.015 ? `${Math.round(y * 365)}d` : (y < 0.99 ? `${Math.round(y * 365)}d` : `${y.toFixed(2)}y`);
+  const fedDec = () => (state.fedRate + (state.niit ? 3.8 : 0)) / 100;
+  const stateDec = () => state.stateRate / 100;
+
+  function boxxProfile(fDec, sDec, mode) {
+    const ltcgBase = state.fedRate >= 35 ? 0.20 : 0.15;
+    const niit = state.niit ? 0.038 : 0;
+    if (mode === "ltcg") return { effFed: ltcgBase + niit, effState: sDec, sens: 1, label: `LTCG (${Math.round(ltcgBase * 100)}%+St)`, cls: "tax-partial" };
+    if (mode === "s1256") return { effFed: 0.6 * ltcgBase + 0.4 * (state.fedRate / 100) + niit, effState: sDec, sens: 1, label: "60/40 (§1256)", cls: "tax-mixed" };
+    if (mode === "offset") return { effFed: 0, effState: 0, sens: 0, label: "Loss Offset 0%", cls: "tax-exempt" };
+    return { effFed: fDec, effState: sDec, sens: 1, label: "STCG (Ord+St)", cls: "tax-taxable" };
+  }
+
+  function computeMetrics(f, fDec, sDec, boxxMode) {
+    let effFed = fDec * (1 - (f.fedExemptPct || 0));
+    let effState = sDec * (1 - f.exemptPct);
+    let stateSens = 1 - f.exemptPct;
+    let taxLabel = f.fedExemptPct >= 0.9
+      ? "Fed-Exempt (Muni)"
+      : (f.exemptPct >= 0.9 ? `State-Exempt ${Math.round(f.exemptPct * 100)}%` : (f.exemptPct > 0 ? `Partial ${Math.round(f.exemptPct * 100)}%` : "Taxable (Ord+St)"));
+    let taxCls = f.fedExemptPct >= 0.9 || f.exemptPct >= 0.9 ? "tax-exempt" : (f.exemptPct > 0 ? "tax-partial" : "tax-taxable");
+
+    if (f.ticker === "BOXX") {
+      const bp = boxxProfile(fDec, sDec, boxxMode);
+      effFed = bp.effFed; effState = bp.effState; stateSens = bp.sens;
+      taxLabel = bp.label; taxCls = bp.cls;
+    }
+
+    const totalTaxRate = Math.min(effFed + effState, 0.99);
+    const afterTax = Math.max(f.statedYield * (1 - totalTaxRate), 0);
+    const fullTaxRate = Math.min(fDec + sDec, 0.95);
+    const tey = fullTaxRate < 0.99 ? afterTax / (1 - fullTaxRate) : f.statedYield;
+
+    const sweepAT = Math.max(state.sweepRate * (1 - fullTaxRate), 0);
+    const annualAfterTax = state.balance * (afterTax / 100);
+    const upliftDollars = annualAfterTax - state.balance * (sweepAT / 100);
+
+    // Dual stress tests:
+    // Scenario A: +150 bps parallel rate spike -> -rateDuration * 1.5%
+    const rateShockPct = f.duration * 1.5;
+    const rateShockDollars = -(state.balance * (rateShockPct / 100));
+    // Scenario B: Risk-off credit / liquidity crunch
+    const creditStressDollars = -(state.balance * (f.stressDrawdownPct / 100));
+    // Unified worst-case principal drawdown across BOTH regimes
+    const worstStressPct = Math.max(rateShockPct, f.stressDrawdownPct);
+    const worstStressDollars = -(state.balance * (worstStressPct / 100));
+
+    return {
+      effFed, effState, stateSens, totalTaxRate, afterTax, tey, sweepAT,
+      annualAfterTax, upliftDollars, rateShockPct, rateShockDollars,
+      creditStressDollars, worstStressPct, worstStressDollars, taxLabel, taxCls,
+    };
+  }
+
+  function recompute() {
+    const fDec = fedDec(), sDec = stateDec();
+    const q = state.search.trim().toLowerCase();
+
+    allCashFunds.forEach(f => {
+      Object.assign(f, computeMetrics(f, fDec, sDec, state.boxxMode));
+    });
+
+    // Compute Stress Payback vs SGOV (months of extra AT yield over SGOV to recover 1 credit stress event)
+    const sgov = allCashFunds.find(f => f.ticker === "SGOV");
+    const sgovAT = sgov ? sgov.afterTax : 2.25;
+    allCashFunds.forEach(f => {
+      if (f.cashTier === 0 || f.stressDrawdownPct <= 0.25) {
+        f.paybackMonths = 0;
+        f.paybackLabel = "0 mo (UST)";
+      } else {
+        const spreadOverSgov = f.afterTax - sgovAT;
+        if (spreadOverSgov <= 0.01) {
+          f.paybackMonths = 999;
+          f.paybackLabel = "Never (≤SGOV)";
+        } else {
+          const mos = (f.stressDrawdownPct / spreadOverSgov) * 12;
+          f.paybackMonths = Math.round(mos);
+          f.paybackLabel = mos >= 120 ? ">10 yrs" : `${Math.round(mos)} mo`;
+        }
+      }
+    });
+
+    visibleFunds = allCashFunds.filter(f => {
+      if (f.duration > state.maxRateDur + 0.001) return false;
+      if (f.stressDrawdownPct > state.maxStress + 0.001) return false;
+      if (state.ips === "strict" && f.cashTier > 0) return false;
+      if (state.ips === "reserve" && f.cashTier > 1) return false;
+      if (q) {
+        const hay = `${f.ticker} ${f.name} ${f.issuer} ${f.creditQuality} ${f.taxLabel}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const combPct = ((fDec + sDec) * 100).toFixed(1);
+    const excludedCount = allCashFunds.length - visibleFunds.length;
+    document.getElementById("policySummary").textContent =
+      `${visibleFunds.length} eligible (${excludedCount} excluded by IPS) · Rate ≤${state.maxRateDur.toFixed(2)}y · Stress ≤${state.maxStress.toFixed(1)}% · Tax ceiling ${combPct}%`;
+  }
+
+  function hydrateCashBook(j, srcLabel) {
+    allCashFunds = (j.funds || [])
+      .filter(f => Number(f.duration) <= 2.05 && !f.manual)
+      .map(f => ({
+        ticker: f.ticker,
+        name: f.name || f.ticker,
+        issuer: f.issuer || "",
+        category: f.category || "treasury",
+        statedYield: Number(f.statedYield) || 0,
+        duration: Number(f.duration) || 0,
+        spreadDuration: Number(f.spreadDuration ?? 0),
+        stressDrawdownPct: Number(f.stressDrawdownPct ?? 0.2),
+        creditQuality: String(f.creditQuality || "US Treasury"),
+        cashTier: Number(f.cashTier ?? 0),
+        expenseRatio: Number(f.expenseRatio ?? 0),
+        aum: String(f.aum || "N/A"),
+        stateTax: String(f.stateTax || "Taxable"),
+        exemptPct: Number(f.exemptPct ?? 0),
+        fedExemptPct: Number(f.fedExemptPct ?? 0),
+        source: f.source || "#",
+        price: f.price != null ? Number(f.price) : null,
+        taxNote: f.taxNote || "",
+      }));
+    allCashFunds.forEach(f => { if (f.price != null) PX[f.ticker] = { last: f.price }; });
+    const dt = j.updatedAt ? j.updatedAt.slice(0, 10) : "Current";
+    document.getElementById("statusText").textContent = `${allCashFunds.length} cash funds · ${srcLabel} ${dt}`;
+    document.getElementById("feedNote").innerHTML = `Dual-risk book loaded (<code>${allCashFunds.length}</code> ETFs ≤2y · ${esc(srcLabel)}). <code>JBBB</code> (10.5% credit stress) excluded until Mandate 4.`;
+    populateSelects();
+  }
+
+  async function loadData() {
+    for (const u of ["./data/funds.json", "data/funds.json"]) {
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j && Array.isArray(j.funds) && j.funds.length) {
+          hydrateCashBook(j, "Book");
+          return;
+        }
+      } catch {}
+    }
+    hydrateCashBook(FALLBACK_CASH_BOOK, "Snapshot");
+  }
+
+  async function pullLive() {
+    // Avoid mixed-content localhost probes & 404 noise on static GitHub Pages
+    const host = location.hostname || "";
+    const isGitHubPages = host.endsWith(".github.io");
+    const isLocalHost = host === "127.0.0.1" || host === "localhost" || location.protocol === "file:";
+    if (isGitHubPages) return;
+
+    const btn = document.getElementById("refreshBtn");
+    const candidates = [];
+    if (location.protocol.startsWith("http")) candidates.push(location.origin);
+    if (isLocalHost) LOCAL_PORTS.forEach(p => candidates.push(`http://127.0.0.1:${p}`));
+    if (!API_BASE) {
+      for (const b of candidates) {
+        try {
+          const ctl = new AbortController();
+          const t = setTimeout(() => ctl.abort(), 1200);
+          const r = await fetch(`${b}/api/health`, { signal: ctl.signal, cache: "no-store" });
+          clearTimeout(t);
+          if (r.ok) { API_BASE = b; break; }
+        } catch {}
+      }
+    }
+    if (!API_BASE || !allCashFunds.length) return;
+    btn.classList.add("loading"); btn.textContent = "Refreshing…";
+    try {
+      const syms = allCashFunds.map(f => f.ticker).join(",");
+      const r = await fetch(`${API_BASE}/api/quotes?symbols=${encodeURIComponent(syms)}`, { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        Object.entries(j.quotes || {}).forEach(([k, v]) => { PX[k] = v; });
+        document.getElementById("statusText").textContent = `${allCashFunds.length} cash funds · Live ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+    } finally {
+      btn.classList.remove("loading"); btn.textContent = "Refresh marks";
+    }
+  }
+
+  /* Shareable URL Scenario State */
+  function buildShareUrl() {
+    const p = new URLSearchParams();
+    p.set("bal", String(Math.round(state.balance)));
+    p.set("sweep", state.sweepRate.toFixed(2));
+    p.set("ips", state.ips);
+    p.set("rdur", state.maxRateDur.toFixed(2));
+    p.set("mstr", state.maxStress.toFixed(1));
+    p.set("fed", String(state.fedRate));
+    if (state.niit) p.set("niit", "1");
+    p.set("st", state.stateRate.toFixed(1));
+    p.set("boxx", state.boxxMode);
+    p.set("tab", state.activeTab);
+    p.set("x", state.frontierX);
+    p.set("sl", state.sleeves.map(s => `${s.ticker}:${s.weight}`).join(","));
+    const base = `${location.origin}${location.pathname}`;
+    return `${base}?${p.toString()}`;
+  }
+
+  function hydrateFromUrl() {
+    const p = new URLSearchParams(location.search);
+    if (![...p.keys()].length) return;
+    if (p.has("bal")) state.balance = Math.max(1000, Number(p.get("bal")) || 500000);
+    if (p.has("sweep")) state.sweepRate = Math.max(0, Math.min(15, Number(p.get("sweep")) || 0.45));
+    if (p.has("fed") && ["22","24","32","35","37"].includes(p.get("fed"))) state.fedRate = Number(p.get("fed"));
+    if (p.has("niit")) state.niit = p.get("niit") === "1" || p.get("niit") === "true";
+    if (p.has("st")) state.stateRate = Math.max(0, Math.min(14.8, Number(p.get("st")) || 9.3));
+    if (p.has("boxx") && ["stcg","ltcg","s1256","offset"].includes(p.get("boxx"))) state.boxxMode = p.get("boxx");
+    if (p.has("ips") && IPS_MANDATES[p.get("ips")]) {
+      const m = IPS_MANDATES[p.get("ips")];
+      state.ips = p.get("ips");
+      state.maxRateDur = m.maxRateDur;
+      state.maxStress = m.maxStress;
+    }
+    if (p.has("rdur")) state.maxRateDur = Math.max(0.25, Math.min(2.05, Number(p.get("rdur")) || state.maxRateDur));
+    if (p.has("mstr")) state.maxStress = Math.max(0.5, Math.min(15.0, Number(p.get("mstr")) || state.maxStress));
+    if (p.has("x") && ["stressDrawdownPct","worstStressPct","spreadDuration","duration"].includes(p.get("x"))) state.frontierX = p.get("x");
+    if (p.has("sl")) {
+      const parts = p.get("sl").split(",").slice(0, 3);
+      parts.forEach((seg, i) => {
+        const [tk, wt] = seg.split(":");
+        if (tk && allCashFunds.some(f => f.ticker === tk)) state.sleeves[i].ticker = tk;
+        if (wt != null && Number.isFinite(Number(wt))) state.sleeves[i].weight = Math.max(0, Math.min(100, Number(wt)));
+      });
+    }
+    // Sync UI widgets
+    document.getElementById("cashBalance").value = state.balance;
+    document.querySelectorAll(".bal-preset").forEach(b => b.classList.toggle("active", Number(b.dataset.bal) === state.balance));
+    document.getElementById("sweepRate").value = state.sweepRate.toFixed(2);
+    document.querySelectorAll(".sweep-preset").forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.sw) - state.sweepRate) < 0.01));
+    document.getElementById("fedBracket").value = String(state.fedRate);
+    document.getElementById("niitToggle").checked = state.niit;
+    document.getElementById("stateRate").value = state.stateRate.toFixed(1);
+    document.getElementById("stateVal").textContent = `${state.stateRate.toFixed(1)}%`;
+    document.querySelectorAll(".st-preset").forEach(b => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.r) - state.stateRate) < 0.06));
+    document.getElementById("boxxMode").value = state.boxxMode;
+    document.getElementById("maxRateDur").value = state.maxRateDur.toFixed(2);
+    document.getElementById("maxStress").value = state.maxStress.toFixed(1);
+    document.querySelectorAll(".ips-card").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.ips === state.ips)));
+    document.querySelectorAll(".x-btn").forEach(b => {
+      const on = b.dataset.x === state.frontierX;
+      b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+    });
+    if (p.has("tab")) {
+      const targetTab = tabs.find(t => t.dataset.panel === p.get("tab"));
+      if (targetTab) selectTab(targetTab, false);
+    }
+  }
+
+  function renderKPIs() {
+    const el = document.getElementById("kpis");
+    if (!visibleFunds.length) {
+      el.innerHTML = `<div class="kpi"><h3>No Eligible Funds</h3><div class="v">0</div><div class="s">Widen IPS mandate or caps</div></div>`;
+      return;
+    }
+    const bestAT = visibleFunds.reduce((b, f) => f.afterTax > b.afterTax ? f : b);
+    const bestSov = visibleFunds.filter(f => f.cashTier === 0).reduce((b, f) => (!b || f.afterTax > b.afterTax) ? f : b, null);
+    const bestRes = visibleFunds.filter(f => f.cashTier === 1).reduce((b, f) => (!b || f.afterTax > b.afterTax) ? f : b, null);
+    const boxx = allCashFunds.find(f => f.ticker === "BOXX");
+
+    el.innerHTML = `
+      <div class="kpi" style="--k-col:var(--green)">
+        <h3>Top Eligible After-Tax</h3>
+        <div class="v">${esc(bestAT.ticker)} · ${bestAT.afterTax.toFixed(2)}%</div>
+        <div class="s">${fmtMoney(bestAT.annualAfterTax)}/yr · Stress ${fmtMoney(bestAT.creditStressDollars)} (${bestAT.paybackLabel})</div>
+      </div>
+      <div class="kpi" style="--k-col:var(--accent)">
+        <h3>Best Zero-Credit T-Bill (T0)</h3>
+        <div class="v">${bestSov ? `${esc(bestSov.ticker)} · ${bestSov.afterTax.toFixed(2)}%` : "—"}</div>
+        <div class="s">${bestSov ? `TEY ${bestSov.tey.toFixed(2)}% · 0.0y spread dur · ${fmtMoney(bestSov.upliftDollars, true)}/yr` : "None in filter"}</div>
+      </div>
+      <div class="kpi" style="--k-col:var(--blue)">
+        <h3>Best Gov/Muni Reserve (T1)</h3>
+        <div class="v">${bestRes ? `${esc(bestRes.ticker)} · ${bestRes.afterTax.toFixed(2)}%` : "—"}</div>
+        <div class="s">${bestRes ? `TEY ${bestRes.tey.toFixed(2)}% · ${esc(bestRes.creditQuality)} · Stress -${bestRes.stressDrawdownPct.toFixed(1)}%` : "Switch to Reserve or higher"}</div>
+      </div>
+      <div class="kpi" style="--k-col:var(--amber)">
+        <h3>BOXX (${esc(boxx ? boxx.taxLabel : "STCG")})</h3>
+        <div class="v">${boxx ? `${boxx.afterTax.toFixed(2)}% AT` : "—"}</div>
+        <div class="s">${boxx ? `TEY ${boxx.tey.toFixed(2)}% · Spread 0.17y · IRS char. risk` : ""}</div>
+      </div>
+    `;
+  }
+
+  function palette() {
+    if (state.theme === "light") {
+      return { text: "#0f172a", muted: "#475569", grid: "rgba(15,23,42,0.11)", border: "#94a3b8", bg: "#ffffff", amber: "#d97706", z0: "rgba(16,185,129,0.07)", z1: "rgba(20,184,166,0.05)", z2: "rgba(139,92,246,0.05)", z3: "rgba(239,68,68,0.07)" };
+    }
+    return { text: "#e2e8f0", muted: "#94a3b8", grid: "rgba(148,163,184,0.16)", border: "#34486b", bg: "#0f1726", amber: "#fbbf24", z0: "rgba(52,211,153,0.07)", z1: "rgba(45,212,191,0.05)", z2: "rgba(167,139,250,0.05)", z3: "rgba(248,113,113,0.09)" };
+  }
+
+  function tierColor(tier) {
+    const t = TIER_META[tier] || TIER_META[0];
+    return state.theme === "light" ? t.light : t.dark;
+  }
+
+  function renderFrontier() {
+    document.getElementById("frontierLegend").innerHTML = Object.entries(TIER_META)
+      .map(([k, v]) => `<span class="legend-item"><span class="legend-swatch" style="background:${tierColor(Number(k))}"></span>${v.label}</span>`)
+      .join("");
+
+    const callout = document.getElementById("xCallout");
+    if (state.frontierX === "stressDrawdownPct") {
+      callout.innerHTML = `<strong>Credit Stress Lens (Recommended):</strong> Separates zero-credit T-Bills (<code>0.05–0.2%</code>) from ultra-short munis (<code>1.1–2.2%</code>), IG credit/AAA CLOs (<code>1.6–4.5%</code>), and non-cash mezz CLOs (<code>~10.5%</code>).`;
+    } else if (state.frontierX === "worstStressPct") {
+      callout.innerHTML = `<strong>Worst-Case Principal Loss:</strong> Takes <code>max(+150 bps Rate Hike Loss, Credit Crunch Loss)</code> for every fund — penalizing BOTH fixed-rate duration (<code>XONE</code>, <code>SUB</code>, <code>SCHO</code>) and credit-spread exposure (<code>JAAA</code>, <code>FLOT</code>, <code>JBBB</code>) on one honest axis.`;
+    } else if (state.frontierX === "spreadDuration") {
+      callout.innerHTML = `<strong>Spread Duration Exposed:</strong> Floating-rate credit ETFs (<code>JAAA</code> 2.4y, <code>FLOT</code> 1.85y, <code>JBBB</code> 3.8y) have almost zero <em>rate</em> duration but multi-year <em>spread</em> duration — compare this to the Rate Duration tab!`;
+    } else {
+      callout.innerHTML = `<strong>Caution — Rate Duration Only:</strong> Floating-rate CLOs and corporate FRNs cluster near <code>0–37d</code> here even though their credit spread duration is <code>1.9–3.8y</code>. Switch to <em>Credit Stress</em> or <em>Worst-Case Loss</em> to see true liquidity risk.`;
+    }
+
+    const stage = document.getElementById("frontierStage");
+    const canvas = document.getElementById("frontierCanvas");
+    const rect = stage.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width, H = rect.height;
+    const pad = { top: 24, right: 34, bottom: 44, left: 58 };
+    const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
+    const pal = palette();
+    ctx.clearRect(0, 0, W, H);
+
+    if (!visibleFunds.length) {
+      ctx.fillStyle = pal.muted; ctx.font = "600 14px -apple-system, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("No eligible funds under active IPS caps.", W / 2, H / 2);
+      hitTargets = [];
+      return;
+    }
+
+    const xKey = state.frontierX, yKey = state.frontierY;
+    const sweepMetric = yKey === "afterTax" ? visibleFunds[0].sweepAT : state.sweepRate;
+    const yVals = visibleFunds.map(f => f[yKey]);
+    const yMin = Math.max(0, Math.floor((Math.min(...yVals, sweepMetric) - 0.25) * 2) / 2);
+    const yMax = Math.ceil((Math.max(...yVals, sweepMetric) + 0.3) * 2) / 2;
+
+    const rawXMax = Math.max(...visibleFunds.map(f => f[xKey]), 0.3);
+    const xMax = xKey === "duration"
+      ? Math.max(state.maxRateDur, 0.25)
+      : Math.ceil(rawXMax * 1.12 * 4) / 4;
+
+    const mapX = v => pad.left + (Math.max(0, Math.min(v, xMax)) / Math.max(xMax, 0.1)) * pw;
+    const mapY = v => pad.top + ph - ((v - yMin) / Math.max(yMax - yMin, 0.2)) * ph;
+
+    // Shaded risk zones when X is Stress or Worst-Case %
+    if (xKey === "stressDrawdownPct" || xKey === "worstStressPct") {
+      const bands = [
+        { from: 0, to: 0.5, col: pal.z0, lbl: "True Cash" },
+        { from: 0.5, to: 2.0, col: pal.z1, lbl: "Reserve" },
+        { from: 2.0, to: 4.5, col: pal.z2, lbl: "Enhanced" },
+        { from: 4.5, to: xMax, col: pal.z3, lbl: "Non-Cash Risk" },
+      ];
+      bands.forEach(b => {
+        if (b.from >= xMax) return;
+        const x0 = mapX(b.from), x1 = mapX(Math.min(b.to, xMax));
+        if (x1 - x0 < 6) return;
+        ctx.fillStyle = b.col;
+        ctx.fillRect(x0, pad.top, x1 - x0, ph);
+        if (x1 - x0 > 56) {
+          ctx.fillStyle = pal.muted;
+          ctx.font = "600 9.5px -apple-system, sans-serif";
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillText(b.lbl, x0 + 5, pad.top + 5);
+        }
+      });
+    }
+
+    // Y Grid
+    ctx.font = "500 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let i = 0; i <= 6; i++) {
+      const v = yMin + (i / 6) * (yMax - yMin), y = mapY(v);
+      ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); ctx.stroke();
+      ctx.fillStyle = pal.muted; ctx.fillText(`${v.toFixed(1)}%`, pad.left - 8, y);
+    }
+
+    // X Grid
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let i = 0; i <= 5; i++) {
+      const v = (i / 5) * xMax, x = mapX(v);
+      ctx.strokeStyle = pal.grid;
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke();
+      ctx.fillStyle = pal.muted;
+      let lbl;
+      if (xKey === "duration") lbl = v === 0 ? "0d" : (v < 0.99 ? `${Math.round(v * 365)}d` : `${v.toFixed(1)}y`);
+      else if (xKey === "spreadDuration") lbl = `${v.toFixed(1)}y`;
+      else lbl = `-${v.toFixed(1)}%`;
+      ctx.fillText(lbl, x, pad.top + ph + 8);
+    }
+
+    // Axes
+    ctx.strokeStyle = pal.border;
+    ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + ph); ctx.lineTo(pad.left + pw, pad.top + ph); ctx.stroke();
+    ctx.fillStyle = pal.muted; ctx.font = "600 11px -apple-system, sans-serif"; ctx.textAlign = "center";
+    const xCaptions = {
+      stressDrawdownPct: "Estimated Credit / Liquidity Crunch Drawdown (% of Principal)",
+      worstStressPct: "Worst-Case Drawdown: Max(+150bp Rate Hike, Credit Crunch) (% of Principal)",
+      spreadDuration: "Credit Spread Duration (Years of Spread Sensitivity)",
+      duration: "Interest-Rate Duration (Linear · Note: hides floating-rate spread duration)",
+    };
+    ctx.fillText(xCaptions[xKey], pad.left + pw / 2, H - 12);
+
+    // Bank Sweep Baseline
+    if (sweepMetric >= yMin && sweepMetric <= yMax) {
+      const sy = mapY(sweepMetric);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.left, sy); ctx.lineTo(pad.left + pw, sy); ctx.stroke();
+      ctx.fillStyle = pal.amber; ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText(`Bank Sweep Baseline (${sweepMetric.toFixed(2)}%)`, pad.left + pw - 6, sy - 4);
+      ctx.restore();
+    }
+
+    // Dots + Labels
+    const ordered = [...visibleFunds].sort((a, b) => b[yKey] - a[yKey]);
+    const targets = ordered.map(f => {
+      const x = mapX(f[xKey]), y = mapY(f[yKey]), col = tierColor(f.cashTier);
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = pal.bg; ctx.stroke();
+      return { f, x, y, r: 7 };
+    });
+
+    const boxes = [];
+    const offsets = [[11,0,"left"],[-11,0,"right"],[0,-14,"center"],[0,15,"center"],[11,-12,"left"],[11,12,"left"],[-11,-12,"right"],[-11,12,"right"],[14,-20,"left"],[14,20,"left"]];
+    ctx.font = "650 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    targets.forEach(t => {
+      const tw = ctx.measureText(t.f.ticker).width, th = 12;
+      for (const [dx, dy, align] of offsets) {
+        const lx = t.x + dx, ly = t.y + dy;
+        const x0 = align === "left" ? lx : align === "right" ? lx - tw : lx - tw / 2;
+        const y0 = ly - th / 2;
+        const box = { x0: x0 - 2, y0: y0 - 1, x1: x0 + tw + 2, y1: y0 + th + 1 };
+        if (box.x0 < pad.left || box.x1 > W - 4 || box.y0 < 18 || box.y1 > pad.top + ph) continue;
+        if (boxes.some(b => !(box.x1 < b.x0 || box.x0 > b.x1 || box.y1 < b.y0 || box.y0 > b.y1))) continue;
+        if (targets.some(o => o !== t && o.x >= box.x0 - 8 && o.x <= box.x1 + 8 && o.y >= box.y0 - 8 && o.y <= box.y1 + 8)) continue;
+        boxes.push(box);
+        ctx.textAlign = align; ctx.fillStyle = pal.text; ctx.fillText(t.f.ticker, lx, ly);
+        break;
+      }
+    });
+    hitTargets = targets;
+  }
+
+  /* Matrix Table */
+  function buildMatrixTable() {
+    const tbody = document.getElementById("cashTableBody");
+    tbody.innerHTML = "";
+    if (!visibleFunds.length) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--muted)">No funds match your IPS caps.</td></tr>`;
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    visibleFunds.forEach(f => {
+      const tm = TIER_META[f.cashTier] || TIER_META[0];
+      const stressCls = f.stressDrawdownPct >= 5 ? "val-danger" : (f.stressDrawdownPct >= 2 ? "val-warn" : "val-muted");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <th scope="row" data-value="${esc(f.ticker)}">
+          <div class="ticker-cell">
+            <span class="ticker-badge" style="background:${tm.grad}" aria-hidden="true">${esc(f.ticker.slice(0, 4))}</span>
+            <div>
+              <a class="ticker-link" href="${esc(f.source)}" target="_blank" rel="noopener">${esc(f.ticker)}</a>
+              <div class="fund-sub" title="${esc(f.name)}">${esc(f.name)}</div>
+            </div>
+          </div>
+        </th>
+        <td data-value="${f.cashTier}"><span class="badge ${tm.cls}">${esc(tm.short)} · ${esc(f.creditQuality)}</span></td>
+        <td class="num val-green" data-value="${f.afterTax}">${f.afterTax.toFixed(2)}%</td>
+        <td class="num val-accent" data-value="${f.tey}">${f.tey.toFixed(2)}%</td>
+        <td class="num val-green" data-value="${f.annualAfterTax}">${fmtMoney(f.annualAfterTax)}</td>
+        <td class="num" data-value="${f.upliftDollars}" style="color:${f.upliftDollars >= 0 ? "var(--green)" : "var(--red)"};font-weight:650">${fmtMoney(f.upliftDollars, true)}</td>
+        <td class="num" data-value="${f.duration}">${fmtDur(f.duration)}</td>
+        <td class="num ${f.spreadDuration >= 2.0 ? "val-warn" : "val-muted"}" data-value="${f.spreadDuration}">${f.spreadDuration.toFixed(2)}y</td>
+        <td class="num val-muted" data-value="${f.rateShockDollars}">${fmtMoney(f.rateShockDollars)}</td>
+        <td class="num ${stressCls}" data-value="${f.creditStressDollars}">${fmtMoney(f.creditStressDollars)} (-${f.stressDrawdownPct.toFixed(1)}%)</td>
+        <td class="num ${f.paybackMonths >= 60 ? "val-warn" : "val-muted"}" data-value="${f.paybackMonths}">${esc(f.paybackLabel)}</td>
+        <td data-value="${esc(f.taxLabel)}"><span class="badge ${f.taxCls}" title="${esc(f.taxNote)}">${esc(f.taxLabel)}</span></td>
+      `;
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+    applySort(false);
+  }
+
+  function applySort(announce = true) {
+    const table = document.getElementById("cashTable");
+    const tbody = document.getElementById("cashTableBody");
+    const headers = [...table.tHead.rows[0].cells];
+    const th = headers.find(h => h.dataset.key === state.sortKey);
+    if (!th) return;
+    headers.forEach(h => h.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", state.sortDir);
+    const rows = [...tbody.rows];
+    if (rows.length <= 1 && rows[0]?.cells.length === 1) return;
+    const idx = th.cellIndex, type = th.dataset.type, factor = state.sortDir === "ascending" ? 1 : -1;
+    const keyed = rows.map(row => {
+      const raw = row.cells[idx].dataset.value ?? row.cells[idx].textContent.trim();
+      return { row, val: type === "number" ? parseFloat(raw) : raw };
+    });
+    keyed.sort((a, b) => factor * (type === "number" ? a.val - b.val : collator.compare(a.val, b.val)));
+    for (const item of keyed) {
+      if (typeof tbody.moveBefore === "function") tbody.moveBefore(item.row, null);
+      else tbody.appendChild(item.row);
+    }
+    if (announce) document.getElementById("sortStatus").textContent = `Sorted by ${state.sortKey}, ${state.sortDir}, ${keyed.length} rows`;
+  }
+
+  function handleSort(btn) {
+    const th = btn.closest("th"); if (!th) return;
+    const k = th.dataset.key, t = th.dataset.type;
+    if (state.sortKey === k) state.sortDir = state.sortDir === "ascending" ? "descending" : "ascending";
+    else { state.sortKey = k; state.sortType = t; state.sortDir = t === "number" ? "descending" : "ascending"; }
+    applySort(true);
+  }
+
+  /* Sleeves */
+  function populateSelects() {
+    const opts = allCashFunds.map(f => `<option value="${esc(f.ticker)}">${esc(f.ticker)} · ${esc(f.creditQuality)} (Rate ${fmtDur(f.duration)} / Spread ${f.spreadDuration.toFixed(1)}y)</option>`).join("");
+    ["s1Ticker", "s2Ticker", "s3Ticker", "cmpA", "cmpB"].forEach(id => { document.getElementById(id).innerHTML = opts; });
+    state.sleeves.forEach((s, i) => {
+      if (allCashFunds.some(f => f.ticker === s.ticker)) document.getElementById(`s${i + 1}Ticker`).value = s.ticker;
+    });
+    if (allCashFunds.some(f => f.ticker === state.cmpA)) document.getElementById("cmpA").value = state.cmpA;
+    if (allCashFunds.some(f => f.ticker === state.cmpB)) document.getElementById("cmpB").value = state.cmpB;
+  }
+
+  function renderSleeves() {
+    if (!allCashFunds.length) return;
+    let totalW = 0, bAT = 0, bTEY = 0, bRateDur = 0, bSpreadDur = 0, bCreditPct = 0, bER = 0, sovPct = 0, hasMezz = false;
+    const rows = [];
+
+    state.sleeves.forEach((s, i) => {
+      const f = allCashFunds.find(x => x.ticker === s.ticker) || allCashFunds[0];
+      const w = s.weight, frac = w / 100, amt = state.balance * frac;
+      totalW += w;
+      bAT += frac * f.afterTax;
+      bTEY += frac * f.tey;
+      bRateDur += frac * f.duration;
+      bSpreadDur += frac * f.spreadDuration;
+      bCreditPct += frac * f.stressDrawdownPct;
+      bER += frac * f.expenseRatio;
+      if (f.cashTier === 0) sovPct += w;
+      if (f.cashTier >= 3 && w > 0) hasMezz = true;
+
+      document.getElementById(`s${i + 1}Amt`).textContent = `${fmtMoney(amt)} (${w}%)`;
+      document.getElementById(`s${i + 1}Pct`).textContent = `${w}%`;
+      document.getElementById(`s${i + 1}Weight`).value = w;
+      document.getElementById(`s${i + 1}Ticker`).value = f.ticker;
+      document.getElementById(`s${i + 1}Meta`).innerHTML =
+        `<span>AT: <strong style="color:var(--green)">${f.afterTax.toFixed(2)}%</strong></span>` +
+        `<span>Rate: ${fmtDur(f.duration)}</span>` +
+        `<span>Spread: ${f.spreadDuration.toFixed(1)}y</span>` +
+        `<span>Credit Stress: <strong style="color:${f.stressDrawdownPct >= 2 ? "var(--amber)" : "var(--muted)"}">${fmtMoney(-(amt * f.stressDrawdownPct / 100))}</strong></span>`;
+      rows.push({ name: ["Operating", "Core Reserve", "Strategic"][i], f, w, amt, netDol: amt * (f.afterTax / 100) });
+    });
+
+    const wBadge = document.getElementById("weightBadge");
+    wBadge.textContent = `${totalW}%`;
+    wBadge.className = `badge ${totalW === 100 ? "tax-exempt" : "tax-partial"}`;
+    document.getElementById("weightWarn").style.display = totalW === 100 ? "none" : "block";
+    document.getElementById("weightSumTxt").textContent = `${totalW}%`;
+
+    const fullTaxRate = Math.min(fedDec() + stateDec(), 0.95);
+    const sweepDol = state.balance * (state.sweepRate * (1 - fullTaxRate) / 100);
+    const totalNet = state.balance * (bAT / 100);
+    const uplift = totalNet - sweepDol;
+    const rateShockPct = bRateDur * 1.5;
+    const rateShockDol = -(state.balance * (rateShockPct / 100));
+    const creditStressDol = -(state.balance * (bCreditPct / 100));
+    const worstPct = Math.max(rateShockPct, bCreditPct);
+    const worstDol = -(state.balance * (worstPct / 100));
+
+    const ipsBadge = document.getElementById("ipsStatusBadge");
+    if (hasMezz || bCreditPct > 3.0) {
+      ipsBadge.textContent = hasMezz ? "IPS BREACH: NON-CASH MEZZ" : "IPS BREACH: >3% STRESS";
+      ipsBadge.className = "badge tier-3";
+    } else if (bCreditPct > 1.25 || sovPct < 30) {
+      ipsBadge.textContent = "IPS CAUTION: MODERATE CREDIT";
+      ipsBadge.className = "badge tax-partial";
+    } else {
+      ipsBadge.textContent = "IPS PASS · HIGH LIQUIDITY";
+      ipsBadge.className = "badge tax-exempt";
+    }
+
+    document.getElementById("sleeveSummary").innerHTML = `
+      <div class="sum-section">Income &amp; Tax Efficiency</div>
+      <div class="sum-kv"><span>Blended After-Tax Yield</span><span style="color:var(--green)">${bAT.toFixed(2)}% (TEY ${bTEY.toFixed(2)}%)</span></div>
+      <div class="sum-kv"><span>Est. Annual Net Cash Flow</span><span style="color:var(--green)">${fmtMoney(totalNet)}/yr</span></div>
+      <div class="sum-kv"><span>Extra Income vs ${state.sweepRate.toFixed(2)}% Sweep</span><span style="color:${uplift >= 0 ? "var(--green)" : "var(--red)"}">${fmtMoney(uplift, true)}/yr</span></div>
+      <div class="sum-kv"><span>Weighted Expense Ratio</span><span>${bER.toFixed(2)}%</span></div>
+      <div class="sum-section">Dual Stress Tests (Principal Preservation)</div>
+      <div class="sum-kv"><span>Blended Rate Duration</span><span>${fmtDur(bRateDur)}</span></div>
+      <div class="sum-kv"><span>Scenario A: +150 bps Rate Spike</span><span style="color:var(--amber)">${fmtMoney(rateShockDol)} (-${rateShockPct.toFixed(2)}%)</span></div>
+      <div class="sum-kv"><span>Blended Spread Duration</span><span>${bSpreadDur.toFixed(2)} yrs</span></div>
+      <div class="sum-kv"><span>Scenario B: Credit / Liquidity Crunch</span><span style="color:${bCreditPct >= 2 ? "var(--red)" : "var(--amber)"}">${fmtMoney(creditStressDol)} (-${bCreditPct.toFixed(2)}%)</span></div>
+      <div class="sum-kv"><span>Worst-Case Cash Drawdown</span><span>${fmtMoney(worstDol)} (-${worstPct.toFixed(2)}%)</span></div>
+      <div class="sum-kv"><span>Sovereign U.S. Treasury Backing</span><span style="color:var(--accent)">${sovPct}%</span></div>
+    `;
+    state._memo = { rows, bAT, bTEY, totalNet, uplift, bRateDur, rateShockDol, bSpreadDur, creditStressDol, bCreditPct, sovPct, bER };
+  }
+
+  /* Compare & State TEY */
+  function renderCompare() {
+    const fA = allCashFunds.find(f => f.ticker === state.cmpA) || allCashFunds[0];
+    const fB = allCashFunds.find(f => f.ticker === state.cmpB) || allCashFunds[1];
+    if (!fA || !fB) return;
+
+    const win = fA.afterTax > fB.afterTax + 0.005 ? fA : (fB.afterTax > fA.afterTax + 0.005 ? fB : null);
+    const num = fA.statedYield * (1 - fA.effFed) - fB.statedYield * (1 - fB.effFed);
+    const den = fA.statedYield * fA.stateSens - fB.statedYield * fB.stateSens;
+    let beTxt = "Same state-tax sensitivity";
+    if (Math.abs(den) > 1e-6) {
+      const sStar = (num / den) * 100;
+      if (sStar >= 0 && sStar <= 25) {
+        const lower = fA.stateSens < fB.stateSens ? fA.ticker : fB.ticker;
+        beTxt = `${sStar.toFixed(2)}% state rate (${lower} wins above)`;
+      } else {
+        beTxt = `${(fA.afterTax >= fB.afterTax ? fA.ticker : fB.ticker)} leads 0%–25% state`;
+      }
+    }
+
+    const card = (f, isWin) => {
+      const tm = TIER_META[f.cashTier] || TIER_META[0];
+      return `
+        <div class="compare-card ${isWin ? "winner" : ""}">
+          <h4><span>${esc(f.ticker)} <small style="color:var(--muted);font-weight:400">${esc(f.creditQuality)}</small></span><span class="badge ${tm.cls}">${esc(tm.short)}</span></h4>
+          <div class="compare-kv"><span>Stated → After-Tax</span><span>${f.statedYield.toFixed(2)}% → <strong style="color:var(--green)">${f.afterTax.toFixed(2)}%</strong></span></div>
+          <div class="compare-kv"><span>Tax-Equivalent (TEY)</span><span style="color:var(--accent)">${f.tey.toFixed(2)}%</span></div>
+          <div class="compare-kv"><span>Net Income (${fmtMoney(state.balance)})</span><span style="color:var(--green)">${fmtMoney(f.annualAfterTax)}/yr</span></div>
+          <div class="compare-kv"><span>Rate Dur / Spread Dur</span><span>${fmtDur(f.duration)} / ${f.spreadDuration.toFixed(2)}y</span></div>
+          <div class="compare-kv"><span>+150bp Rate Hike</span><span>${fmtMoney(f.rateShockDollars)} (-${f.rateShockPct.toFixed(2)}%)</span></div>
+          <div class="compare-kv"><span>Credit Crunch Stress</span><span style="color:${f.stressDrawdownPct >= 2 ? "var(--amber)" : "var(--green)"}">${fmtMoney(f.creditStressDollars)} (-${f.stressDrawdownPct.toFixed(2)}%)</span></div>
+          <div class="compare-kv"><span>Stress Payback vs SGOV</span><span>${esc(f.paybackLabel)}</span></div>
+          <div class="compare-kv"><span>Tax Profile</span><span>${esc(f.taxLabel)} (${(f.totalTaxRate * 100).toFixed(1)}%)</span></div>
+        </div>
+      `;
+    };
+
+    const spreadBps = Math.round(Math.abs(fA.afterTax - fB.afterTax) * 100);
+    const stressDelta = Math.abs(fB.creditStressDollars - fA.creditStressDollars);
+    const incDelta = Math.abs(fB.annualAfterTax - fA.annualAfterTax);
+    const pairPayback = (incDelta > 50 && stressDelta > 500) ? `${Math.round((stressDelta / incDelta) * 12)} mo to earn back extra stress` : "Negligible stress gap";
+
+    document.getElementById("compareGrid").innerHTML = `
+      ${card(fA, win === fA)}
+      ${card(fB, win === fB)}
+      <div class="compare-card">
+        <h4><span>Risk-Adjusted Verdict</span></h4>
+        <div class="compare-kv"><span>After-tax yield spread</span><span>${spreadBps} bps</span></div>
+        <div class="compare-kv"><span>Annual income edge</span><span style="color:var(--green)">${win ? `${esc(win.ticker)} +${fmtMoney(incDelta)}/yr` : "Tie"}</span></div>
+        <div class="compare-kv"><span>Extra credit-crunch risk</span><span style="color:var(--amber)">${fmtMoney(fB.creditStressDollars - fA.creditStressDollars, true)} (${esc(fB.ticker)} vs ${esc(fA.ticker)})</span></div>
+        <div class="compare-kv"><span>Extra spread duration</span><span>${(fB.spreadDuration - fA.spreadDuration >= 0 ? "+" : "")}${(fB.spreadDuration - fA.spreadDuration).toFixed(2)}y</span></div>
+        <div class="compare-kv"><span>Risk-payback horizon</span><span style="color:var(--accent)">${esc(pairPayback)}</span></div>
+        <div class="compare-kv"><span>Breakeven state rate</span><span>${esc(beTxt)}</span></div>
+      </div>
+    `;
+
+    const fDec = fedDec();
+    const picks = ["SGOV", "VBIL", "TBIL", "USFR", "MEAR", "JMST", "BOXX"]
+      .map(t => allCashFunds.find(f => f.ticker === t)).filter(Boolean);
+    document.getElementById("teySub").textContent =
+      `At ${(fDec * 100).toFixed(1).replace(/\.0$/, "")}% federal · BOXX as ${state.boxxMode.toUpperCase()} · showing Tax-Equivalent Yield (TEY)`;
+
+    document.getElementById("teyGrid").innerHTML = STATE_BRACKETS.map(b => {
+      const sDec = b.rate / 100;
+      const rows = picks
+        .map(f => ({ f, m: computeMetrics(f, fDec, sDec, state.boxxMode) }))
+        .sort((a, b2) => b2.m.tey - a.m.tey)
+        .map(({ f, m }) => `<div class="tey-row"><span><strong style="font-family:var(--font-mono)">${esc(f.ticker)}</strong> <span style="color:var(--muted);font-size:0.71rem">${f.statedYield.toFixed(2)}% · -${f.stressDrawdownPct.toFixed(1)}%</span></span><span style="font-family:var(--font-mono);font-weight:700;color:var(--green)">${m.tey.toFixed(2)}%</span></div>`)
+        .join("");
+      return `<div class="tey-card"><div class="tey-head"><span>${esc(b.name)}</span><span style="color:var(--accent);font-family:var(--font-mono)">${b.rate.toFixed(b.rate % 1 ? 2 : 1)}%</span></div>${rows}</div>`;
+    }).join("");
+  }
+
+  function renderAll() {
+    recompute();
+    renderKPIs();
+    if (state.activeTab === "panel-frontier") renderFrontier();
+    else if (state.activeTab === "panel-matrix") buildMatrixTable();
+    else if (state.activeTab === "panel-sleeves") renderSleeves();
+    else if (state.activeTab === "panel-compare") renderCompare();
+  }
+
+  /* IPS Mandate Switching */
+  function applyIPS(key) {
+    const m = IPS_MANDATES[key]; if (!m) return;
+    state.ips = key;
+    state.maxRateDur = m.maxRateDur;
+    state.maxStress = m.maxStress;
+    document.getElementById("maxRateDur").value = m.maxRateDur.toFixed(2);
+    document.getElementById("maxStress").value = m.maxStress.toFixed(1);
+    document.querySelectorAll(".ips-card").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.ips === key)));
+    renderAll();
+  }
+  document.querySelectorAll(".ips-card").forEach(c => c.addEventListener("click", () => applyIPS(c.dataset.ips)));
+
+  /* Tabs */
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+  function selectTab(btn, focus = false) {
+    state.activeTab = btn.dataset.panel;
+    tabs.forEach(t => {
+      const s = t === btn;
+      t.setAttribute("aria-selected", String(s));
+      t.toggleAttribute("focusgroupstart", s);
+      t.tabIndex = s ? 0 : -1;
+    });
+    panels.forEach(p => { p.hidden = p.id !== state.activeTab; });
+    if (focus) btn.focus();
+    renderAll();
+  }
+  tabs.forEach((b, i) => {
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener("click", () => selectTab(b));
+    b.addEventListener("keydown", e => {
+      let n = null;
+      if (e.key === "ArrowRight") n = tabs[(i + 1) % tabs.length];
+      else if (e.key === "ArrowLeft") n = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === "Home") n = tabs[0];
+      else if (e.key === "End") n = tabs[tabs.length - 1];
+      if (n) { e.preventDefault(); selectTab(n, true); }
+    });
+  });
+
+  /* Controls */
+  function setBal(v) {
+    state.balance = Math.max(0, Number(v) || 0);
+    document.getElementById("cashBalance").value = state.balance;
+    document.querySelectorAll(".bal-preset").forEach(b => b.classList.toggle("active", Number(b.dataset.bal) === state.balance));
+    renderAll();
+  }
+  document.getElementById("cashBalance").addEventListener("input", e => setBal(e.target.value));
+  document.querySelectorAll(".bal-preset").forEach(b => b.addEventListener("click", () => setBal(b.dataset.bal)));
+
+  function setSweep(v) {
+    state.sweepRate = Math.max(0, Math.min(15, Number(v) || 0));
+    document.getElementById("sweepRate").value = state.sweepRate.toFixed(2);
+    document.querySelectorAll(".sweep-preset").forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.sw) - state.sweepRate) < 0.01));
+    renderAll();
+  }
+  document.getElementById("sweepRate").addEventListener("input", e => setSweep(e.target.value));
+  document.querySelectorAll(".sweep-preset").forEach(b => b.addEventListener("click", () => setSweep(b.dataset.sw)));
+
+  document.getElementById("maxRateDur").addEventListener("change", e => { state.maxRateDur = parseFloat(e.target.value); state.ips = "custom"; document.querySelectorAll(".ips-card").forEach(c => c.setAttribute("aria-pressed", "false")); renderAll(); });
+  document.getElementById("maxStress").addEventListener("change", e => { state.maxStress = parseFloat(e.target.value); state.ips = "custom"; document.querySelectorAll(".ips-card").forEach(c => c.setAttribute("aria-pressed", "false")); renderAll(); });
+
+  document.getElementById("fedBracket").addEventListener("change", e => { state.fedRate = parseFloat(e.target.value); renderAll(); });
+  document.getElementById("niitToggle").addEventListener("change", e => { state.niit = e.target.checked; renderAll(); });
+  document.getElementById("boxxMode").addEventListener("change", e => { state.boxxMode = e.target.value; renderAll(); });
+
+  function setSt(v) {
+    state.stateRate = Math.max(0, Math.min(14.8, Number(v) || 0));
+    document.getElementById("stateRate").value = state.stateRate.toFixed(1);
+    document.getElementById("stateVal").textContent = `${state.stateRate.toFixed(1)}%`;
+    document.querySelectorAll(".st-preset").forEach(b => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.r) - state.stateRate) < 0.06));
+    renderAll();
+  }
+  document.getElementById("stateRate").addEventListener("input", e => setSt(e.target.value));
+  document.querySelectorAll(".st-preset").forEach(b => b.addEventListener("click", () => setSt(b.dataset.r)));
+
+  document.querySelectorAll(".x-btn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".x-btn").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("active"); b.setAttribute("aria-pressed", "true");
+    state.frontierX = b.dataset.x;
+    renderFrontier();
+  }));
+  document.querySelectorAll(".y-btn").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".y-btn").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("active"); b.setAttribute("aria-pressed", "true");
+    state.frontierY = b.dataset.y;
+    renderFrontier();
+  }));
+
+  document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderAll(); });
+
+  // Canvas Tooltip
+  const fc = document.getElementById("frontierCanvas");
+  const ft = document.getElementById("frontierTooltip");
+  let hovered = null;
+  fc.addEventListener("mousemove", e => {
+    const r = fc.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestD = 18;
+    for (const t of hitTargets) { const d = Math.hypot(mx - t.x, my - t.y); if (d < bestD) { bestD = d; best = t; } }
+    hovered = best;
+    fc.style.cursor = best ? "pointer" : "crosshair";
+    if (!best) { ft.classList.remove("visible"); return; }
+    const f = best.f, tm = TIER_META[f.cashTier] || TIER_META[0];
+    ft.innerHTML = `
+      <div class="tt-head"><span>${esc(f.ticker)}</span><span style="color:var(--accent)">${esc(tm.short)} · ${esc(f.creditQuality)}</span></div>
+      <div class="tt-sub">${esc(f.name)}</div>
+      <div class="tt-grid">
+        <span class="tt-k">Stated → After-Tax</span><span class="tt-v">${f.statedYield.toFixed(2)}% → <strong style="color:var(--green)">${f.afterTax.toFixed(2)}%</strong></span>
+        <span class="tt-k">Tax-Equiv (TEY)</span><span class="tt-v" style="color:var(--accent)">${f.tey.toFixed(2)}%</span>
+        <span class="tt-k">Net $/yr (+vs Sweep)</span><span class="tt-v">${fmtMoney(f.annualAfterTax)} (${fmtMoney(f.upliftDollars, true)})</span>
+        <span class="tt-k">Rate Dur / Spread Dur</span><span class="tt-v">${fmtDur(f.duration)} / ${f.spreadDuration.toFixed(2)}y</span>
+        <span class="tt-k">+150bp Rate Hike</span><span class="tt-v">${fmtMoney(f.rateShockDollars)} (-${f.rateShockPct.toFixed(2)}%)</span>
+        <span class="tt-k">Credit Crunch Stress</span><span class="tt-v" style="color:${f.stressDrawdownPct >= 2 ? "var(--amber)" : "var(--green)"}">${fmtMoney(f.creditStressDollars)} (-${f.stressDrawdownPct.toFixed(1)}%)</span>
+        <span class="tt-k">Payback vs SGOV</span><span class="tt-v">${esc(f.paybackLabel)}</span>
+      </div>
+      ${f.taxNote ? `<div class="tt-note">${esc(f.taxNote)}</div>` : ""}
+    `;
+    ft.classList.add("visible");
+    const tw = ft.offsetWidth || 280, th = ft.offsetHeight || 180;
+    ft.style.left = `${(best.x + 14 + tw > r.width - 8) ? Math.max(8, best.x - tw - 14) : best.x + 14}px`;
+    ft.style.top = `${Math.max(6, Math.min(r.height - th - 6, best.y - th / 2))}px`;
+  });
+  fc.addEventListener("mouseleave", () => { hovered = null; ft.classList.remove("visible"); });
+  fc.addEventListener("click", () => { if (hovered?.f?.source && hovered.f.source !== "#") window.open(hovered.f.source, "_blank", "noopener"); });
+
+  // Table sort invoker + fallback
+  const cashTable = document.getElementById("cashTable");
+  cashTable.addEventListener("command", e => { if (e.command === "--sort") handleSort(e.source); });
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    cashTable.tHead.querySelectorAll('button[command="--sort"]').forEach(b => b.addEventListener("click", () => handleSort(b)));
+  }
+
+  // Sleeve buttons
+  [0, 1, 2].forEach(i => {
+    document.getElementById(`s${i + 1}Ticker`).addEventListener("change", e => { state.sleeves[i].ticker = e.target.value; renderSleeves(); });
+    document.getElementById(`s${i + 1}Weight`).addEventListener("input", e => { state.sleeves[i].weight = parseInt(e.target.value, 10); renderSleeves(); });
+  });
+  document.getElementById("presetStrictBtn").addEventListener("click", () => {
+    state.sleeves = [{ ticker: "SGOV", weight: 50 }, { ticker: "USFR", weight: 30 }, { ticker: "TBIL", weight: 20 }];
+    renderSleeves();
+  });
+  document.getElementById("presetTaxResBtn").addEventListener("click", () => {
+    state.sleeves = [{ ticker: "SGOV", weight: 45 }, { ticker: "MEAR", weight: 35 }, { ticker: "XONE", weight: 20 }];
+    renderSleeves();
+  });
+  document.getElementById("presetEnhBtn").addEventListener("click", () => {
+    state.sleeves = [{ ticker: "SGOV", weight: 40 }, { ticker: "MEAR", weight: 35 }, { ticker: "JAAA", weight: 25 }];
+    renderSleeves();
+  });
+
+  document.getElementById("copyMemoBtn").addEventListener("click", async () => {
+    const m = state._memo; if (!m) return;
+    const lines = [
+      `TaxYield Cash — Dual-Risk Liquidity Proposal (${fmtMoney(state.balance)})`,
+      `Tax: ${state.fedRate}% Fed${state.niit ? "+3.8% NIIT" : ""} | ${state.stateRate.toFixed(1)}% State | BOXX: ${state.boxxMode.toUpperCase()}`,
+      "",
+      ...m.rows.map(r => `- ${r.name} (${r.w}% / ${fmtMoney(r.amt)}): ${r.f.ticker} [${r.f.creditQuality}] · ${r.f.afterTax.toFixed(2)}% AT (${fmtMoney(r.netDol)}/yr) · Rate ${fmtDur(r.f.duration)} / Spread ${r.f.spreadDuration.toFixed(1)}y`),
+      "",
+      `Blended After-Tax Yield: ${m.bAT.toFixed(2)}% (TEY ${m.bTEY.toFixed(2)}%) · Net ${fmtMoney(m.totalNet)}/yr (${fmtMoney(m.uplift, true)} vs ${state.sweepRate.toFixed(2)}% sweep)`,
+      `Stress A (+150bp Rate Spike): ${fmtMoney(m.rateShockDol)} (Blended Rate Dur: ${fmtDur(m.bRateDur)})`,
+      `Stress B (Credit Crunch):     ${fmtMoney(m.creditStressDol)} (-${m.bCreditPct.toFixed(2)}% | Blended Spread Dur: ${m.bSpreadDur.toFixed(2)}y)`,
+      `Sovereign Backing: ${m.sovPct}% | Weighted ER: ${m.bER.toFixed(2)}%`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      const btn = document.getElementById("copyMemoBtn");
+      btn.textContent = "Copied Proposal ✓";
+      setTimeout(() => { btn.textContent = "Copy Client Proposal"; }, 1800);
+    } catch {}
+  });
+
+  document.getElementById("cmpA").addEventListener("change", e => { state.cmpA = e.target.value; renderCompare(); });
+  document.getElementById("cmpB").addEventListener("change", e => { state.cmpB = e.target.value; renderCompare(); });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = state.theme;
+    document.getElementById("themeBtn").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+    renderAll();
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", async () => { await loadData(); await pullLive(); renderAll(); });
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const csvEsc = v => /[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+    const hdr = ["Ticker","Name","Tier","Credit","Stated (%)","After-Tax (%)","TEY (%)","Net $/yr","+$ vs Sweep","Rate Dur (y)","Spread Dur (y)","+150bp Hike ($)","Credit Stress ($)","Credit Stress (%)","Payback vs SGOV","Tax Profile"];
+    const rows = [hdr.map(csvEsc).join(",")];
+    visibleFunds.forEach(f => rows.push([
+      f.ticker, f.name, TIER_META[f.cashTier]?.short || "", f.creditQuality,
+      f.statedYield.toFixed(2), f.afterTax.toFixed(2), f.tey.toFixed(2),
+      Math.round(f.annualAfterTax), Math.round(f.upliftDollars),
+      f.duration.toFixed(2), f.spreadDuration.toFixed(2),
+      Math.round(f.rateShockDollars), Math.round(f.creditStressDollars), f.stressDrawdownPct.toFixed(2),
+      f.paybackLabel, f.taxLabel,
+    ].map(csvEsc).join(",")));
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `taxyield-cash-dualrisk-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  let rt = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { if (state.activeTab === "panel-frontier") renderFrontier(); }, 80);
+  });
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const url = buildShareUrl();
+    try { history.replaceState(null, "", url); } catch {}
+    const btn = document.getElementById("shareBtn");
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = "Link Copied ✓";
+    } catch {
+      btn.textContent = "URL Updated ✓";
+    }
+    setTimeout(() => { btn.textContent = "Share Link"; }, 1800);
+  });
+
+  (async function boot() {
+    await loadData();
+    hydrateFromUrl();
+    renderAll();
+    await pullLive();
+    renderAll();
+  })();
+})();
+</script>
+</body>
+</html>
