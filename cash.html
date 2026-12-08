@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>TaxYield Cash — Simple Client Cash Planner</title>
+<title>TaxYield Cash — After-Tax Cash Planner</title>
 <meta name="description" content="Plain-English after-tax cash planner for financial advisors. Compare U.S. Treasury ETFs, Tax-Free Short Munis, BOXX, and AAA cash funds against bank sweep rates." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="TaxYield Cash — Client Cash &amp; Tax Planner" />
@@ -347,7 +347,6 @@
   <header class="topbar">
     <div class="brand">
       <h1>TaxYield <span style="color:var(--accent)">Cash</span></h1>
-      <p>Simple after-tax cash planner for client meetings</p>
     </div>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="shareBtn">Share Client Link</button>
@@ -688,13 +687,14 @@
     eligibleFunds = allFunds.filter(f => LEVEL_ORDER[f.level] <= maxLvl);
     eligibleFunds.sort((a, b) => b.netDollars - a.netDollars);
 
-    // Keep Bucket 2 valid if user switches safety level
+    // Keep Bucket 1 & Bucket 2 aligned with active safety level
     if (!eligibleFunds.some(f => f.ticker === state.b2Fund)) {
       state.b2Fund = (eligibleFunds.find(f => f.ticker !== state.b1Fund) || eligibleFunds[0])?.ticker || "SGOV";
     }
     if (!eligibleFunds.some(f => f.ticker === state.b1Fund)) {
       state.b1Fund = eligibleFunds[0]?.ticker || "SGOV";
     }
+    populateBucketSelects();
   }
 
   function hydrateFunds(rawList, updatedAt) {
@@ -810,28 +810,30 @@
     const barCol = g => ({ gov: "#059669", muni: "#0d9488", box: "#d97706", credit: "#6d28d9" }[g] || "#0d9488");
 
     const rowsHtml = eligibleFunds.map(f => {
-      const pct = Math.max(8, (f.netDollars / maxDol) * 100);
+      const pct = Math.max(4, (f.netDollars / maxDol) * 100);
+      const insideLbl = pct >= 24 ? `${f.afterTax.toFixed(2)}% net` : "";
       return `
         <div class="bar-row">
           <div class="bar-name"><span>${esc(f.ticker)}</span><small>${esc(f.safetyLabel)}</small></div>
           <div class="bar-track">
-            <div class="bar-fill" style="inline-size:${pct.toFixed(1)}%;background:${barCol(f.group)}">${f.afterTax.toFixed(2)}% net</div>
+            <div class="bar-fill" style="inline-size:${pct.toFixed(1)}%;background:${barCol(f.group)}">${insideLbl}</div>
           </div>
-          <div class="bar-dol">${money(f.netDollars)}/yr<small>${money(f.extraDollars, true)} vs bank</small></div>
+          <div class="bar-dol">${money(f.netDollars)}/yr<small>${pct < 24 ? `${f.afterTax.toFixed(2)}% net · ` : ""}${money(f.extraDollars, true)} vs bank</small></div>
         </div>
       `;
     }).join("");
 
     const swDol = eligibleFunds[0]?.sweepDollars || 0;
     const swAT = eligibleFunds[0]?.sweepAT || 0;
-    const swPct = Math.max(4, (swDol / maxDol) * 100);
+    const swPct = Math.max(2, (swDol / maxDol) * 100);
+    const swInside = swPct >= 24 ? `${swAT.toFixed(2)}% net` : "";
     const bankRow = `
       <div class="bar-row" style="padding-block-start:0.5rem;border-block-start:1px dashed var(--border)">
         <div class="bar-name"><span>Current Bank</span><small>${state.sweepRate.toFixed(2)}% pre-tax</small></div>
         <div class="bar-track">
-          <div class="bar-fill" style="inline-size:${swPct.toFixed(1)}%;background:#64748b">${swAT.toFixed(2)}%</div>
+          <div class="bar-fill" style="inline-size:${swPct.toFixed(1)}%;background:#64748b">${swInside}</div>
         </div>
-        <div class="bar-dol">${money(swDol)}/yr<small>Baseline</small></div>
+        <div class="bar-dol">${money(swDol)}/yr<small>${swAT.toFixed(2)}% net · Baseline</small></div>
       </div>
     `;
     document.getElementById("barList").innerHTML = rowsHtml + bankRow;
@@ -895,7 +897,8 @@
 
   /* 2-Bucket Client Plan */
   function populateBucketSelects() {
-    const opts = allFunds.map(f => `<option value="${esc(f.ticker)}">${esc(f.ticker)} — ${esc(f.plain)} (${esc(f.safetyLabel)})</option>`).join("");
+    const list = eligibleFunds.length ? eligibleFunds : allFunds;
+    const opts = list.map(f => `<option value="${esc(f.ticker)}">${esc(f.ticker)} — ${esc(f.plain)} (${esc(f.safetyLabel)})</option>`).join("");
     document.getElementById("b1Fund").innerHTML = opts;
     document.getElementById("b2Fund").innerHTML = opts;
   }
@@ -934,13 +937,15 @@
     `;
 
     const stateName = document.getElementById("stateSelect").selectedOptions[0]?.textContent || `${state.stateRate}% state`;
+    const bucketLines = [];
+    if (state.b1Pct > 0) bucketLines.push(`• Everyday Cash (${state.b1Pct}% / ${money(a1)}): ${f1.ticker} (${f1.plain}) — ${f1.afterTax.toFixed(2)}% after tax`);
+    if (state.b1Pct < 100) bucketLines.push(`• Reserve Cash (${100 - state.b1Pct}% / ${money(a2)}): ${f2.ticker} (${f2.plain}) — ${f2.afterTax.toFixed(2)}% after tax`);
     const emailText = [
       `Hi [Client Name],`,
       ``,
       `Here is a quick cash plan for your ${money(state.balance)} based on your ${state.fedRate}% federal${state.niit ? " (+3.8% surtax)" : ""} and ${stateName} tax bracket:`,
       ``,
-      `• Everyday Cash (${state.b1Pct}% / ${money(a1)}): ${f1.ticker} (${f1.plain}) — ${f1.afterTax.toFixed(2)}% after tax`,
-      `• Reserve Cash (${100 - state.b1Pct}% / ${money(a2)}): ${f2.ticker} (${f2.plain}) — ${f2.afterTax.toFixed(2)}% after tax`,
+      ...bucketLines,
       ``,
       `Bottom line: This earns about ${money(totalNet)}/year after taxes (${blendAT.toFixed(2)}% net) — roughly ${money(extra, true)}/year more than leaving it in a ${state.sweepRate.toFixed(2)}% bank sweep, with an estimated bad-market dip of ${money(blendDipDol)} (-${blendDipPct.toFixed(1)}%).`,
       ``,
@@ -978,9 +983,18 @@
   function hydrateUrl() {
     const p = new URLSearchParams(location.search);
     if (![...p.keys()].length) return;
-    if (p.has("bal")) state.balance = Math.max(5000, Number(p.get("bal")) || 250000);
-    if (p.has("sweep")) state.sweepRate = Number(p.get("sweep")) || 0.45;
-    if (p.has("st")) state.stateRate = Number(p.get("st")) || 9.3;
+    if (p.has("bal")) {
+      const v = Number(p.get("bal"));
+      if (Number.isFinite(v) && v >= 0) state.balance = Math.max(5000, v);
+    }
+    if (p.has("sweep")) {
+      const v = Number(p.get("sweep"));
+      if (Number.isFinite(v) && v >= 0 && v <= 15) state.sweepRate = v;
+    }
+    if (p.has("st")) {
+      const v = Number(p.get("st"));
+      if (Number.isFinite(v) && v >= 0 && v <= 15) state.stateRate = v;
+    }
     if (p.has("fed") && ["22","24","32","35","37"].includes(p.get("fed"))) state.fedRate = Number(p.get("fed"));
     if (p.has("niit")) state.niit = p.get("niit") === "1";
     if (p.has("level") && LEVEL_ORDER[p.get("level")]) state.level = p.get("level");
